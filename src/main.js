@@ -6,32 +6,62 @@ import { NotationRenderer } from './game/notationRenderer.js';
 import { GameEngine } from './game/gameEngine.js';
 import { MascotController } from './ui/mascot.js';
 
-const OFFSET_STORAGE_KEY = 'rock_theory_hero_audio_offset_v1';
+const PREFS_STORAGE_KEY = 'rock_theory_hero_prefs_v2';
 
-function loadAudioOffset() {
+function loadPrefs() {
+  const defaults = {
+    audioOffsetMs: 0,
+    bgmVolume: 100,
+    drumVolume: 100,
+    swapPads: false,
+  };
   try {
-    const raw = localStorage.getItem(OFFSET_STORAGE_KEY);
-    const val = Number(raw);
-    if (Number.isFinite(val)) return Math.max(-150, Math.min(150, Math.round(val)));
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw);
+    return {
+      audioOffsetMs: Math.max(-150, Math.min(150, Math.round(Number(parsed.audioOffsetMs) || 0))),
+      bgmVolume: Math.max(0, Math.min(150, Math.round(Number(parsed.bgmVolume ?? 100)))),
+      drumVolume: Math.max(0, Math.min(150, Math.round(Number(parsed.drumVolume ?? 100)))),
+      swapPads: Boolean(parsed.swapPads),
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(
+      PREFS_STORAGE_KEY,
+      JSON.stringify({
+        audioOffsetMs: settings.audioOffsetMs,
+        bgmVolume: settings.bgmVolume,
+        drumVolume: settings.drumVolume,
+        swapPads: settings.swapPads,
+      })
+    );
   } catch {
     // Ignore storage errors
   }
-  return 0;
 }
 
-function saveAudioOffset(ms) {
-  try {
-    localStorage.setItem(OFFSET_STORAGE_KEY, String(ms));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
+const savedPrefs = loadPrefs();
 const settings = {
   speed: 1,
+  mode: 'normal', // 'easy' | 'normal' | 'hard'
   metronomeEnabled: true,
   showCounting: true,
-  audioOffsetMs: loadAudioOffset(),
+  audioOffsetMs: savedPrefs.audioOffsetMs,
+  bgmVolume: savedPrefs.bgmVolume,
+  drumVolume: savedPrefs.drumVolume,
+  swapPads: savedPrefs.swapPads,
+};
+
+const MODE_LABELS = {
+  easy: 'Easy',
+  normal: 'Normal',
+  hard: 'Hard',
 };
 
 let activeStageIndex = 0;
@@ -53,6 +83,14 @@ const statPlays = document.getElementById('stat-plays');
 const statTotalScore = document.getElementById('stat-total-score');
 const inputAudioOffset = document.getElementById('input-audio-offset');
 const audioOffsetVal = document.getElementById('audio-offset-val');
+const inputBgmVol = document.getElementById('input-bgm-vol');
+const bgmVolVal = document.getElementById('bgm-vol-val');
+const inputDrumVol = document.getElementById('input-drum-vol');
+const drumVolVal = document.getElementById('drum-vol-val');
+const toggleSwapPads = document.getElementById('toggle-swap-pads');
+const swapPadsDesc = document.getElementById('swap-pads-desc');
+const padLeft = document.getElementById('pad-left');
+const padRight = document.getElementById('pad-right');
 
 // Gameplay HUD elements
 const hudStageMeta = document.getElementById('hud-stage-meta');
@@ -81,6 +119,7 @@ const resultLbBadge = document.getElementById('result-lb-badge');
 
 // Modals
 const pauseModal = document.getElementById('pause-modal');
+const settingsModal = document.getElementById('settings-modal');
 const guideModal = document.getElementById('guide-modal');
 const leaderboardModal = document.getElementById('leaderboard-modal');
 const modalLbList = document.getElementById('modal-lb-list');
@@ -147,21 +186,107 @@ const engine = new GameEngine({
   },
 });
 
+const SNARE_SVG = `
+  <svg class="pad-icon" viewBox="0 0 64 44" aria-hidden="true">
+    <ellipse cx="32" cy="14" rx="22" ry="8" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M10 14 V30 A22 8 0 0 0 54 30 V14" fill="none" stroke="currentColor" stroke-width="3"/>
+    <line x1="20" y1="21" x2="20" y2="35" stroke="currentColor" stroke-width="2"/>
+    <line x1="32" y1="22" x2="32" y2="37" stroke="currentColor" stroke-width="2"/>
+    <line x1="44" y1="21" x2="44" y2="35" stroke="currentColor" stroke-width="2"/>
+    <line x1="12" y1="6" x2="29" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="52" y1="6" x2="35" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+`;
+
+const KICK_SVG = `
+  <svg class="pad-icon" viewBox="0 0 64 44" aria-hidden="true">
+    <circle cx="32" cy="21" r="15" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    <circle cx="32" cy="21" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <line x1="17" y1="31" x2="11" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <line x1="47" y1="31" x2="53" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+`;
+
+function applyPadLayout() {
+  const leftVoice = settings.swapPads ? 'don' : 'ka';
+  const rightVoice = settings.swapPads ? 'ka' : 'don';
+
+  const configurePad = (el, voice, keysText) => {
+    if (!el) return;
+    el.dataset.voice = voice;
+    el.classList.toggle('snare-pad', voice === 'ka');
+    el.classList.toggle('kick-pad', voice === 'don');
+    const iconSlot = el.querySelector('.pad-icon-slot');
+    if (iconSlot) iconSlot.innerHTML = voice === 'ka' ? SNARE_SVG : KICK_SVG;
+    const label = el.querySelector('.pad-label');
+    if (label) {
+      label.textContent =
+        voice === 'ka' ? `${keysText} | SNARE 小鼓` : `${keysText} | KICK 大鼓`;
+    }
+  };
+
+  configurePad(padLeft, leftVoice, 'D / F');
+  configurePad(padRight, rightVoice, 'J / K');
+
+  if (swapPadsDesc) {
+    swapPadsDesc.textContent = settings.swapPads
+      ? '目前：左 KICK (紅 D/F) ｜ 右 SNARE (藍 J/K)'
+      : '目前：左 SNARE (藍 D/F) ｜ 右 KICK (紅 J/K)';
+  }
+}
+
 function formatOffsetLabel(ms) {
   return ms > 0 ? `+${ms}ms` : `${ms}ms`;
 }
 
-function initAudioOffsetControl() {
-  if (!inputAudioOffset || !audioOffsetVal) return;
-  inputAudioOffset.value = String(settings.audioOffsetMs);
-  audioOffsetVal.textContent = formatOffsetLabel(settings.audioOffsetMs);
+function initSettingsControls() {
+  soundEngine.setBgmVolume(settings.bgmVolume / 100);
+  soundEngine.setDrumVolume(settings.drumVolume / 100);
+  applyPadLayout();
 
-  inputAudioOffset.addEventListener('input', (e) => {
-    const val = Math.max(-150, Math.min(150, Number(e.target.value) || 0));
-    settings.audioOffsetMs = val;
-    audioOffsetVal.textContent = formatOffsetLabel(val);
-    saveAudioOffset(val);
-  });
+  if (inputBgmVol && bgmVolVal) {
+    inputBgmVol.value = String(settings.bgmVolume);
+    bgmVolVal.textContent = `${settings.bgmVolume}%`;
+    inputBgmVol.addEventListener('input', (e) => {
+      const val = Math.max(0, Math.min(150, Number(e.target.value) || 0));
+      settings.bgmVolume = val;
+      bgmVolVal.textContent = `${val}%`;
+      soundEngine.setBgmVolume(val / 100);
+      savePrefs();
+    });
+  }
+
+  if (inputDrumVol && drumVolVal) {
+    inputDrumVol.value = String(settings.drumVolume);
+    drumVolVal.textContent = `${settings.drumVolume}%`;
+    inputDrumVol.addEventListener('input', (e) => {
+      const val = Math.max(0, Math.min(150, Number(e.target.value) || 0));
+      settings.drumVolume = val;
+      drumVolVal.textContent = `${val}%`;
+      soundEngine.setDrumVolume(val / 100);
+      savePrefs();
+    });
+  }
+
+  if (inputAudioOffset && audioOffsetVal) {
+    inputAudioOffset.value = String(settings.audioOffsetMs);
+    audioOffsetVal.textContent = formatOffsetLabel(settings.audioOffsetMs);
+    inputAudioOffset.addEventListener('input', (e) => {
+      const val = Math.max(-150, Math.min(150, Number(e.target.value) || 0));
+      settings.audioOffsetMs = val;
+      audioOffsetVal.textContent = formatOffsetLabel(val);
+      savePrefs();
+    });
+  }
+
+  if (toggleSwapPads) {
+    toggleSwapPads.checked = settings.swapPads;
+    toggleSwapPads.addEventListener('change', (e) => {
+      settings.swapPads = Boolean(e.target.checked);
+      applyPadLayout();
+      savePrefs();
+    });
+  }
 }
 
 function showScreen(target) {
@@ -196,7 +321,7 @@ function renderTopStats() {
   statTotalScore.textContent = totalScore.toLocaleString();
 }
 
-function renderStageCarousel() {
+function renderStageCarousel(direction = null) {
   renderTopStats();
   const stage = STAGES[activeStageIndex];
   const nextStage = STAGES[(activeStageIndex + 1) % STAGES.length];
@@ -204,6 +329,12 @@ function renderStageCarousel() {
   const [top, bottom] = stage.timeSignature;
   const stageNumStr = String(stage.number).padStart(2, '0');
   const nextNumStr = String(nextStage.number).padStart(2, '0');
+
+  stageCarouselCard.classList.remove('slide-in-right', 'slide-in-left');
+  if (direction) {
+    void stageCarouselCard.offsetWidth; // Force reflow to replay animation cleanly
+    stageCarouselCard.classList.add(direction === 'next' ? 'slide-in-right' : 'slide-in-left');
+  }
 
   stageCarouselCard.innerHTML = `
     <div class="stage-badge-row">
@@ -238,7 +369,8 @@ function startStage(index) {
   const stage = STAGES[index];
   const [top, bottom] = stage.timeSignature;
 
-  hudStageMeta.textContent = `${stage.title} · ${top}/${bottom} 拍 · BPM ${Math.round(stage.bpm * settings.speed)} (${settings.speed}x)`;
+  const modeText = MODE_LABELS[settings.mode] || 'Normal';
+  hudStageMeta.textContent = `${stage.title} · ${top}/${bottom} 拍 · ${modeText} (BPM ${Math.round(stage.bpm * settings.speed)})`;
   hudTheoryTip.textContent = `💡 本關重點：${stage.theoryTip}`;
 
   rockMeterWrap.classList.remove('star-power-max');
@@ -260,7 +392,7 @@ function renderLeaderboardList(container, entries, highlightName = '') {
   if (!entries || entries.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'lb-empty';
-    empty.textContent = '目前尚無上榜紀錄，快用 1.0x 原速搶下第一名吧！';
+    empty.textContent = '目前尚無上榜紀錄，快用 Normal 或 Hard 難度搶下第一名吧！';
     container.appendChild(empty);
     return;
   }
@@ -374,7 +506,7 @@ async function showResultScreen(res, isNewBest = false) {
   resultLbBadge.textContent = board.isLocalFallback ? '本機模擬榜' : '全球英雄榜';
   renderLeaderboardList(resultLbList, board.top10);
 
-  if (res.speed !== 1) {
+  if (res.speed < 1) {
     lbSpeedNotice.classList.remove('hidden');
   } else {
     const qualifies =
@@ -483,27 +615,54 @@ document.getElementById('btn-play-now').addEventListener('click', (e) => {
 document.querySelector('.splash-stage').addEventListener('click', enterMenuFromSplash);
 document.getElementById('btn-back-splash').addEventListener('click', () => showScreen(splashScreen));
 
-// Carousel Navigation
-document.getElementById('btn-prev-stage').addEventListener('click', () => {
+// Carousel Navigation (Buttons + Touch Swipe + Slide Animation)
+function goPrevStage() {
   activeStageIndex = (activeStageIndex - 1 + STAGES.length) % STAGES.length;
-  renderStageCarousel();
-});
+  renderStageCarousel('prev');
+}
 
-document.getElementById('btn-next-stage-nav').addEventListener('click', () => {
+function goNextStage() {
   activeStageIndex = (activeStageIndex + 1) % STAGES.length;
-  renderStageCarousel();
-});
+  renderStageCarousel('next');
+}
+
+document.getElementById('btn-prev-stage').addEventListener('click', goPrevStage);
+document.getElementById('btn-next-stage-nav').addEventListener('click', goNextStage);
+
+let carouselTouchStartX = null;
+stageCarouselCard.addEventListener(
+  'touchstart',
+  (e) => {
+    carouselTouchStartX = e.touches[0]?.clientX ?? null;
+  },
+  { passive: true }
+);
+stageCarouselCard.addEventListener(
+  'touchend',
+  (e) => {
+    if (carouselTouchStartX === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? carouselTouchStartX;
+    const dx = endX - carouselTouchStartX;
+    carouselTouchStartX = null;
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) goNextStage();
+      else goPrevStage();
+    }
+  },
+  { passive: true }
+);
 
 document.getElementById('btn-rock-on').addEventListener('click', () => {
   startStage(activeStageIndex);
 });
 
-// Practice Controls
+// Difficulty Mode Controls (Easy / Normal / Hard)
 document.querySelectorAll('.speed-pill').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.speed-pill').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     settings.speed = parseFloat(btn.dataset.speed);
+    settings.mode = btn.dataset.mode || 'normal';
   });
 });
 
@@ -515,10 +674,15 @@ document.getElementById('toggle-counting').addEventListener('change', (e) => {
   settings.showCounting = e.target.checked;
 });
 
-// Guide & Pause Modals
+// Settings, Guide & Pause Modals
+const openSettings = () => settingsModal.classList.remove('hidden');
+document.getElementById('btn-settings-top').addEventListener('click', openSettings);
+document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+document.getElementById('btn-settings-pause').addEventListener('click', openSettings);
+document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+
 const openGuide = () => guideModal.classList.remove('hidden');
 document.getElementById('btn-guide').addEventListener('click', openGuide);
-document.getElementById('btn-guide-top').addEventListener('click', openGuide);
 document.getElementById('btn-close-guide').addEventListener('click', () => guideModal.classList.add('hidden'));
 
 document.getElementById('btn-pause').addEventListener('click', () => {
@@ -549,13 +713,14 @@ document.getElementById('btn-back-menu').addEventListener('click', () => {
   showScreen(menuScreen);
 });
 
-// Keyboard & Drum Pad Controls
-const KEY_MAP = {
-  KeyD: { voice: 'ka', padId: 'pad-ka-left' },
-  KeyK: { voice: 'ka', padId: 'pad-ka-right' },
-  KeyF: { voice: 'don', padId: 'pad-don-left' },
-  KeyJ: { voice: 'don', padId: 'pad-don-right' },
-};
+// Keyboard & 2-Pad Left/Right Drum Controls (Supports Left/Right Swap)
+function getKeyMapping(code) {
+  const leftVoice = settings.swapPads ? 'don' : 'ka';
+  const rightVoice = settings.swapPads ? 'ka' : 'don';
+  if (code === 'KeyD' || code === 'KeyF') return { voice: leftVoice, padId: 'pad-left' };
+  if (code === 'KeyJ' || code === 'KeyK') return { voice: rightVoice, padId: 'pad-right' };
+  return null;
+}
 
 function triggerPadVisual(padId, active) {
   const el = document.getElementById(padId);
@@ -565,11 +730,14 @@ function triggerPadVisual(padId, active) {
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
 
-  // Do not hijack keys while typing in leaderboard input fields
   const tag = e.target?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
   if (e.code === 'Escape') {
+    if (!settingsModal.classList.contains('hidden')) {
+      settingsModal.classList.add('hidden');
+      return;
+    }
     if (!leaderboardModal.classList.contains('hidden')) {
       leaderboardModal.classList.add('hidden');
       return;
@@ -599,42 +767,52 @@ window.addEventListener('keydown', (e) => {
   if (
     menuScreen.classList.contains('active') &&
     guideModal.classList.contains('hidden') &&
+    settingsModal.classList.contains('hidden') &&
     leaderboardModal.classList.contains('hidden')
   ) {
-    if (e.code === 'ArrowLeft') {
-      activeStageIndex = (activeStageIndex - 1 + STAGES.length) % STAGES.length;
-      renderStageCarousel();
-    } else if (e.code === 'ArrowRight') {
-      activeStageIndex = (activeStageIndex + 1) % STAGES.length;
-      renderStageCarousel();
-    }
+    if (e.code === 'ArrowLeft') goPrevStage();
+    else if (e.code === 'ArrowRight') goNextStage();
     return;
   }
 
-  const mapping = KEY_MAP[e.code];
-  if (mapping && gameScreen.classList.contains('active') && pauseModal.classList.contains('hidden')) {
+  const mapping = getKeyMapping(e.code);
+  if (
+    mapping &&
+    gameScreen.classList.contains('active') &&
+    pauseModal.classList.contains('hidden') &&
+    settingsModal.classList.contains('hidden')
+  ) {
     triggerPadVisual(mapping.padId, true);
     engine.handleHit(mapping.voice);
   }
 });
 
 window.addEventListener('keyup', (e) => {
-  const mapping = KEY_MAP[e.code];
+  const mapping = getKeyMapping(e.code);
   if (mapping) triggerPadVisual(mapping.padId, false);
 });
 
 document.querySelectorAll('.taiko-zone').forEach((pad) => {
-  const voice = pad.dataset.voice;
   const press = (e) => {
     e.preventDefault();
     pad.classList.add('pressed');
-    engine.handleHit(voice);
+    engine.handleHit(pad.dataset.voice);
   };
-  const release = () => pad.classList.remove('pressed');
+  const release = (e) => {
+    if (e && e.cancelable) e.preventDefault();
+    pad.classList.remove('pressed');
+  };
 
   pad.addEventListener('pointerdown', press);
   pad.addEventListener('pointerup', release);
+  pad.addEventListener('pointercancel', release);
   pad.addEventListener('pointerleave', release);
+});
+
+// Prevent iOS Safari / Mobile double-tap & pinch zoom during rapid gameplay tapping
+gameScreen.addEventListener('dblclick', (e) => e.preventDefault());
+document.addEventListener('gesturestart', (e) => {
+  if (gameScreen.classList.contains('active')) e.preventDefault();
 });
 
 window.addEventListener('resize', () => {
@@ -644,5 +822,5 @@ window.addEventListener('resize', () => {
 });
 
 // Initialize controls & menu carousel
-initAudioOffsetControl();
+initSettingsControls();
 renderStageCarousel();

@@ -23,6 +23,12 @@
 
 html, body {
   height: 100%;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, input, label {
+  touch-action: manipulation;
 }
 
 body {
@@ -764,6 +770,9 @@ body.star-power-active .beam {
   padding: 8px 10px 10px;
   gap: 7px;
   overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* Top HUD Bar */
@@ -1047,34 +1056,39 @@ body.star-power-active .neon-track-frame {
   transform: translateY(-1px);
 }
 
-/* Bottom Drum Pads: Mobile 2x2 (Top = 2 Blue SNARE D/K, Bottom = 2 Red KICK F/J) */
-.pad-grid-2x2 {
+/* Bottom 2-Pad Left/Right Drum Controls */
+.pad-grid-2col {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
+  touch-action: none;
 }
-
-#pad-ka-left  { order: 1; }
-#pad-ka-right { order: 2; }
-#pad-don-left { order: 3; }
-#pad-don-right { order: 4; }
 
 .neon-pad {
   position: relative;
-  height: 82px;
-  border-radius: 14px;
+  height: 106px;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   cursor: pointer;
   font-family: inherit;
   color: #ffffff;
   overflow: hidden;
+  -webkit-user-select: none;
   user-select: none;
+  touch-action: none;
   transition: transform 0.05s ease, filter 0.06s ease, box-shadow 0.06s ease;
+}
+
+.pad-icon-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .snare-pad {
@@ -1700,6 +1714,54 @@ body.star-power-active .neon-track-frame {
   color: var(--muted);
 }
 
+/* Stage Carousel Slide Animation */
+.stage-carousel-viewport {
+  overflow: hidden;
+  border-radius: 18px;
+  touch-action: pan-y;
+}
+
+.stage-focus-card.slide-in-right {
+  animation: stageSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-focus-card.slide-in-left {
+  animation: stageSlideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stageSlideFromRight {
+  from { opacity: 0; transform: translateX(44px) scale(0.97); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes stageSlideFromLeft {
+  from { opacity: 0; transform: translateX(-44px) scale(0.97); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* Settings Modal */
+.settings-card {
+  text-align: left;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+
+.setting-item {
+  background: rgba(7, 11, 24, 0.85);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+
+.setting-item.swap-row {
+  padding: 12px 13px;
+}
+
 /* =========================================================
    DESKTOP RESPONSIVE WIDE GAMEPLAY (>= 768px)
    ========================================================= */
@@ -1714,21 +1776,14 @@ body.star-power-active .neon-track-frame {
   }
 
   .app-shell.wide-game-mode .neon-track-frame {
-    height: 228px;
+    height: 236px;
   }
 
-  .app-shell.wide-game-mode .pad-grid-2x2 {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+  .app-shell.wide-game-mode .pad-grid-2col {
+    gap: 16px;
   }
-
-  /* Exact Keyboard Order: D (Blue) | F (Red) | J (Red) | K (Blue) */
-  .app-shell.wide-game-mode #pad-ka-left  { order: 1; }
-  .app-shell.wide-game-mode #pad-don-left { order: 2; }
-  .app-shell.wide-game-mode #pad-don-right { order: 3; }
-  .app-shell.wide-game-mode #pad-ka-right { order: 4; }
 
   .app-shell.wide-game-mode .neon-pad {
-    height: 92px;
+    height: 110px;
   }
 }

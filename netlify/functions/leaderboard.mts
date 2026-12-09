@@ -127,9 +127,10 @@ export default async (req: Request, context: Context): Promise<Response> => {
       }
 
       const speed = Number(body.speed);
-      if (speed !== 1) {
-        return jsonResponse({ error: "需使用 1.0x 原速挑戰才可登錄排行榜" }, 400);
+      if (speed !== 1 && speed !== 1.25) {
+        return jsonResponse({ error: "需使用 Normal 或 Hard 難度挑戰才可登錄排行榜" }, 400);
       }
+      const difficultyMult = speed >= 1.25 ? 1.2 : 1;
 
       const playerName = sanitizeText(body.playerName, 16);
       const classCode = sanitizeText(body.classCode ?? "", 16);
@@ -187,10 +188,10 @@ export default async (req: Request, context: Context): Promise<Response> => {
           return jsonResponse({ error: "連擊數超過有效命中數" }, 400);
         }
 
-        // Max per-note score in gameEngine.js:
-        // Perfect: (300 + min(combo, 30) * 10) * 2 <= 1200
-        // Good:    (150 + min(combo, 30) * 5) * 2 <= 600
-        const maxPossibleScore = perfectCount * 1200 + goodCount * 600;
+        // Max per-note score in gameEngine.js (including Hard 1.2x bonus):
+        // Perfect: (300 + min(combo, 30) * 10) * 2 * difficultyMult <= 1200 * difficultyMult
+        // Good:    (150 + min(combo, 30) * 5) * 2 * difficultyMult <= 600 * difficultyMult
+        const maxPossibleScore = Math.ceil((perfectCount * 1200 + goodCount * 600) * difficultyMult) + 10;
         if (score > maxPossibleScore) {
           return jsonResponse({ error: "分數超出本關理論上限，已拒絕提交" }, 400);
         }
@@ -199,7 +200,7 @@ export default async (req: Request, context: Context): Promise<Response> => {
         if (Math.abs(accuracy - expectedAccuracy) > 2) {
           return jsonResponse({ error: "準確率與命中統計不符" }, 400);
         }
-      } else if (score > STAGE_NOTE_COUNTS[stageId] * 1200) {
+      } else if (score > Math.ceil(STAGE_NOTE_COUNTS[stageId] * 1200 * difficultyMult) + 10) {
         return jsonResponse({ error: "分數超出理論上限" }, 400);
       }
 

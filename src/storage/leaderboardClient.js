@@ -71,8 +71,9 @@ function localSubmitScore(payload) {
   if (!VALID_STAGES.has(stageId)) {
     return { qualified: false, error: '無效的關卡編號', isLocalFallback: true };
   }
-  if (Number(payload.speed) !== 1) {
-    return { qualified: false, error: '需使用 1.0x 原速挑戰才可登錄排行榜', isLocalFallback: true };
+  const speed = Number(payload.speed);
+  if (speed !== 1 && speed !== 1.25) {
+    return { qualified: false, error: '需使用 Normal 或 Hard 難度挑戰才可登錄排行榜', isLocalFallback: true };
   }
 
   const playerName = sanitizeText(payload.playerName, 16);
@@ -109,7 +110,7 @@ function localSubmitScore(payload) {
         accuracy,
         rank,
         maxCombo,
-        speed: 1,
+        speed,
         updatedAt: nowIso,
       };
       list[existingIdx] = entry;
@@ -127,7 +128,7 @@ function localSubmitScore(payload) {
       accuracy,
       rank,
       maxCombo,
-      speed: 1,
+      speed,
       createdAt: nowIso,
       updatedAt: nowIso,
     };

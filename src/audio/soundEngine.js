@@ -30,6 +30,11 @@ class SoundEngine {
     /** @type {AudioBuffer | null} */
     this.noiseBuffer = null;
 
+    this.bgmBaseGain = 1.45;
+    this.drumBaseGain = 1.05;
+    this.bgmVolume = 1.0;
+    this.drumVolume = 1.0;
+
     // Pre-rendered studio drum kit buffers
     this.drums = {
       playerKick: null,
@@ -63,12 +68,12 @@ class SoundEngine {
 
       // SFX Bus: Player drums & metronome sit cleanly on top of the band
       this.sfxBus = this.ctx.createGain();
-      this.sfxBus.gain.setValueAtTime(1.0, this.ctx.currentTime);
+      this.sfxBus.gain.setValueAtTime(this.drumBaseGain * this.drumVolume, this.ctx.currentTime);
       this.sfxBus.connect(this.masterComp);
 
-      // BGM Bus: Subtle low-mid carve so player Kick (Don) & Snare (Ka) always punch through
+      // BGM Bus: Louder full-band mix with subtle low-mid carve so player hits stay crisp
       this.bgmBus = this.ctx.createGain();
-      this.bgmBus.gain.setValueAtTime(0.76, this.ctx.currentTime);
+      this.bgmBus.gain.setValueAtTime(this.bgmBaseGain * this.bgmVolume, this.ctx.currentTime);
 
       const bgmCarve = this.ctx.createBiquadFilter();
       bgmCarve.type = 'peaking';
@@ -140,6 +145,28 @@ class SoundEngine {
 
   get currentTime() {
     return this.ctx ? this.ctx.currentTime : 0;
+  }
+
+  /**
+   * Set BGM music volume multiplier (0.0 to 1.5, default 1.0).
+   * @param {number} level
+   */
+  setBgmVolume(level) {
+    this.bgmVolume = Math.max(0, Math.min(1.5, Number(level) || 0));
+    if (this.bgmBus && this.ctx) {
+      this.bgmBus.gain.setTargetAtTime(this.bgmBaseGain * this.bgmVolume, this.ctx.currentTime, 0.02);
+    }
+  }
+
+  /**
+   * Set player drum SFX volume multiplier (0.0 to 1.5, default 1.0).
+   * @param {number} level
+   */
+  setDrumVolume(level) {
+    this.drumVolume = Math.max(0, Math.min(1.5, Number(level) || 0));
+    if (this.sfxBus && this.ctx) {
+      this.sfxBus.gain.setTargetAtTime(this.drumBaseGain * this.drumVolume, this.ctx.currentTime, 0.02);
+    }
   }
 
   _createPanner(panValue) {

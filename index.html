@@ -25,7 +25,7 @@
         <span class="spark-dot s4"></span>
       </div>
       <div class="splash-title-overlay">
-        <div class="hero-pill-badge">⚡ 中一至中三搖滾樂理視奏遊戲 ⚡</div>
+        <div class="hero-pill-badge">⚡ 搖滾樂理視奏遊戲 ⚡</div>
         <h1 class="splash-neon-title">
           <span class="logo-top">搖滾節拍！</span>
           <span class="logo-bot">樂理英雄</span>
@@ -56,13 +56,13 @@
         <div class="topbar-pill right-pill">
           <span class="currency-chip"><span class="bolt-ico">⚡</span><span id="stat-plays">0</span></span>
           <span class="currency-chip"><span class="coin-ico">★</span><span id="stat-total-score">0</span></span>
-          <button id="btn-guide-top" class="mini-icon-btn" title="操作與樂理說明">⚙</button>
+          <button id="btn-settings-top" class="mini-icon-btn" title="音效與按鍵設定">⚙</button>
         </div>
       </header>
 
       <!-- Hero Banner -->
       <div class="menu-hero">
-        <div class="hero-pill-badge">⚡ 中一至中三搖滾樂理視奏遊戲 ⚡</div>
+        <div class="hero-pill-badge">⚡ 搖滾樂理視奏遊戲 ⚡</div>
         <div class="hero-main-row">
           <div class="hero-logo-block">
             <h1 class="neon-logo">
@@ -85,14 +85,13 @@
         <div class="practice-body">
           <div class="speed-row">
             <div class="speed-label">
-              <strong>練習速度</strong>
-              <span>SPEED</span>
+              <strong>難度模式</strong>
+              <span>DIFFICULTY</span>
             </div>
-            <div class="speed-buttons" role="group" aria-label="練習速度">
-              <button class="speed-pill" data-speed="0.5">0.5x</button>
-              <button class="speed-pill" data-speed="0.75">0.75x</button>
-              <button class="speed-pill active" data-speed="1">1.0x 原速</button>
-              <button class="speed-pill" data-speed="1.25">1.25x</button>
+            <div class="speed-buttons" role="group" aria-label="難度模式">
+              <button class="speed-pill" data-speed="0.75" data-mode="easy">Easy</button>
+              <button class="speed-pill active" data-speed="1" data-mode="normal">Normal</button>
+              <button class="speed-pill" data-speed="1.25" data-mode="hard">Hard ⚡</button>
             </div>
           </div>
 
@@ -109,28 +108,25 @@
             </label>
           </div>
 
-          <div class="offset-row">
-            <div class="offset-header">
-              <label for="input-audio-offset"><strong>藍牙/音訊延遲校正</strong> <small>OFFSET</small></label>
-              <span id="audio-offset-val" class="offset-val">0ms</span>
-            </div>
-            <input type="range" id="input-audio-offset" class="neon-slider" min="-150" max="150" step="5" value="0" />
-          </div>
-
           <div class="practice-action-row">
+            <button id="btn-open-settings" class="how-to-btn">
+              ⚙ 設定 SETTINGS
+            </button>
             <button id="btn-guide" class="how-to-btn">
-              <span class="info-circle">i</span> 操作與樂理說明
+              <span class="info-circle">i</span> 玩法說明
             </button>
             <button id="btn-open-leaderboard" class="lb-open-btn">
-              🏆 英雄榜 TOP 10
+              🏆 英雄榜
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Stage Carousel Card -->
+      <!-- Stage Carousel Card (Supports Swipe & Slide Animation) -->
       <div class="stage-carousel-section">
-        <div id="stage-carousel-card" class="stage-focus-card"></div>
+        <div class="stage-carousel-viewport">
+          <div id="stage-carousel-card" class="stage-focus-card"></div>
+        </div>
         <div class="carousel-pager">
           <button id="btn-prev-stage" class="pager-arrow" aria-label="上一關">◀</button>
           <span id="pager-current" class="pager-active">Stage 01</span>
@@ -196,56 +192,18 @@
         <div id="count-in-overlay" class="count-in-overlay hidden"></div>
       </div>
 
-      <!-- Bottom 2x2 Neon Glassmorphic Drum Pads (Exact Reference Image 3 Layout) -->
-      <div class="pad-grid-2x2" role="group" aria-label="搖滾節奏打擊按鍵">
-        <button id="pad-ka-left" class="taiko-zone neon-pad snare-pad" data-voice="ka">
+      <!-- Bottom 2-Pad Left/Right Drum Controls (Swappable in Settings) -->
+      <div id="pad-grid" class="pad-grid-2col" role="group" aria-label="搖滾節奏打擊按鍵">
+        <button id="pad-left" class="taiko-zone neon-pad snare-pad" data-voice="ka" data-side="left">
           <div class="pad-wave" aria-hidden="true"></div>
-          <svg class="pad-icon" viewBox="0 0 64 44" aria-hidden="true">
-            <ellipse cx="32" cy="14" rx="22" ry="8" fill="none" stroke="currentColor" stroke-width="3"/>
-            <path d="M10 14 V30 A22 8 0 0 0 54 30 V14" fill="none" stroke="currentColor" stroke-width="3"/>
-            <line x1="20" y1="21" x2="20" y2="35" stroke="currentColor" stroke-width="2"/>
-            <line x1="32" y1="22" x2="32" y2="37" stroke="currentColor" stroke-width="2"/>
-            <line x1="44" y1="21" x2="44" y2="35" stroke="currentColor" stroke-width="2"/>
-            <line x1="12" y1="6" x2="29" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="52" y1="6" x2="35" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-          <span class="pad-label">D | SNARE 小鼓</span>
+          <div class="pad-icon-slot" aria-hidden="true"></div>
+          <span class="pad-label">D / F | SNARE 小鼓</span>
         </button>
 
-        <button id="pad-don-left" class="taiko-zone neon-pad kick-pad" data-voice="don">
+        <button id="pad-right" class="taiko-zone neon-pad kick-pad" data-voice="don" data-side="right">
           <div class="pad-wave" aria-hidden="true"></div>
-          <svg class="pad-icon" viewBox="0 0 64 44" aria-hidden="true">
-            <circle cx="32" cy="21" r="15" fill="none" stroke="currentColor" stroke-width="3.2"/>
-            <circle cx="32" cy="21" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/>
-            <line x1="17" y1="31" x2="11" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-            <line x1="47" y1="31" x2="53" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <span class="pad-label">F | KICK 大鼓</span>
-        </button>
-
-        <button id="pad-don-right" class="taiko-zone neon-pad kick-pad" data-voice="don">
-          <div class="pad-wave" aria-hidden="true"></div>
-          <svg class="pad-icon" viewBox="0 0 64 44" aria-hidden="true">
-            <circle cx="32" cy="21" r="15" fill="none" stroke="currentColor" stroke-width="3.2"/>
-            <circle cx="32" cy="21" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/>
-            <line x1="17" y1="31" x2="11" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-            <line x1="47" y1="31" x2="53" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <span class="pad-label">J | KICK 大鼓</span>
-        </button>
-
-        <button id="pad-ka-right" class="taiko-zone neon-pad snare-pad" data-voice="ka">
-          <div class="pad-wave" aria-hidden="true"></div>
-          <svg class="pad-icon" viewBox="0 0 64 44" aria-hidden="true">
-            <ellipse cx="32" cy="14" rx="22" ry="8" fill="none" stroke="currentColor" stroke-width="3"/>
-            <path d="M10 14 V30 A22 8 0 0 0 54 30 V14" fill="none" stroke="currentColor" stroke-width="3"/>
-            <line x1="20" y1="21" x2="20" y2="35" stroke="currentColor" stroke-width="2"/>
-            <line x1="32" y1="22" x2="32" y2="37" stroke="currentColor" stroke-width="2"/>
-            <line x1="44" y1="21" x2="44" y2="35" stroke="currentColor" stroke-width="2"/>
-            <line x1="12" y1="6" x2="29" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="52" y1="6" x2="35" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-          <span class="pad-label">K | SNARE 小鼓</span>
+          <div class="pad-icon-slot" aria-hidden="true"></div>
+          <span class="pad-label">J / K | KICK 大鼓</span>
         </button>
       </div>
     </section>
@@ -288,7 +246,7 @@
         <!-- Inline Top-10 Leaderboard Qualification & Live Table -->
         <div id="result-leaderboard-section" class="result-lb-section">
           <div id="lb-speed-notice" class="lb-speed-notice hidden">
-            ⚡ 使用 <strong>1.0x 原速</strong> 挑戰即可角逐頭十名英雄榜！
+            ⚡ 使用 <strong>Normal</strong> 或 <strong>Hard</strong> 難度挑戰即可角逐頭十名英雄榜！（Easy 為練習模式）
           </div>
 
           <form id="lb-entry-form" class="lb-entry-form hidden" autocomplete="off">
@@ -344,9 +302,54 @@
       <p id="hud-theory-tip" class="pause-tip"></p>
       <div class="modal-actions">
         <button id="btn-resume" class="rock-on-cta compact-cta">繼續搖滾 RESUME</button>
-        <button id="btn-restart-pause" class="accent-btn">重新開始 RESTART</button>
+        <button id="btn-settings-pause" class="accent-btn">⚙ 音效與按鍵設定 SETTINGS</button>
+        <button id="btn-restart-pause" class="secondary-btn">重新開始 RESTART</button>
         <button id="btn-quit-pause" class="secondary-btn">返回選單</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Accessible from Main Menu & Pause Screen) -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="glass-panel modal-card settings-card">
+      <h2>⚙ 音效與按鍵設定 SETTINGS</h2>
+      <div class="settings-list">
+        <div class="setting-item">
+          <div class="offset-header">
+            <label for="input-bgm-vol"><strong>🎵 音樂音量</strong> <small>BGM VOLUME</small></label>
+            <span id="bgm-vol-val" class="offset-val">100%</span>
+          </div>
+          <input type="range" id="input-bgm-vol" class="neon-slider" min="0" max="150" step="5" value="100" />
+        </div>
+
+        <div class="setting-item">
+          <div class="offset-header">
+            <label for="input-drum-vol"><strong>🥁 鼓聲音量</strong> <small>DRUM VOLUME</small></label>
+            <span id="drum-vol-val" class="offset-val">100%</span>
+          </div>
+          <input type="range" id="input-drum-vol" class="neon-slider" min="0" max="150" step="5" value="100" />
+        </div>
+
+        <div class="setting-item">
+          <div class="offset-header">
+            <label for="input-audio-offset"><strong>🎧 藍牙/音訊延遲校正</strong> <small>OFFSET</small></label>
+            <span id="audio-offset-val" class="offset-val">0ms</span>
+          </div>
+          <input type="range" id="input-audio-offset" class="neon-slider" min="-150" max="150" step="5" value="0" />
+        </div>
+
+        <div class="setting-item swap-row">
+          <label class="neon-check">
+            <input type="checkbox" id="toggle-swap-pads" />
+            <span class="check-box"></span>
+            <span class="check-text">
+              <strong>交換左右鼓鍵位置</strong>
+              <small id="swap-pads-desc">目前：左 SNARE (藍 D/F) ｜ 右 KICK (紅 J/K)</small>
+            </span>
+          </label>
+        </div>
+      </div>
+      <button id="btn-close-settings" class="rock-on-cta compact-cta">完成設定 DONE</button>
     </div>
   </div>
 
@@ -357,11 +360,11 @@
       <div class="guide-grid">
         <div class="guide-item">
           <h3 class="ka-text">● 青藍音符（上弦）＝ SNARE 小鼓</h3>
-          <p>按鍵盤 <strong>D</strong> 或 <strong>K</strong>，或點擊下方藍色 SNARE 鼓鍵。</p>
+          <p>預設按左方藍色鼓鍵（鍵盤 <strong>D / F</strong>），可在「設定」中自由交換左右位置。</p>
         </div>
         <div class="guide-item">
           <h3 class="don-text">● 霓虹紅音符（下弦）＝ KICK 大鼓</h3>
-          <p>按鍵盤 <strong>F</strong> 或 <strong>J</strong>，或點擊下方紅色 KICK 鼓鍵。</p>
+          <p>預設按右方紅色鼓鍵（鍵盤 <strong>J / K</strong>），支援雙指交替連打十六分音符。</p>
         </div>
         <div class="guide-item">
           <h3>♪ 真實節奏視奏</h3>

@@ -268,8 +268,8 @@ export class GameEngine {
         }
       }
 
-      const mult = this.starPowerActive ? 2 : 1;
-      this.score += (300 + Math.min(this.combo, 30) * 10) * mult;
+      const mult = (this.starPowerActive ? 2 : 1) * (this.speed >= 1.25 ? 1.2 : 1);
+      this.score += Math.round((300 + Math.min(this.combo, 30) * 10) * mult);
       this.offsets.push(offsetMs);
       this.renderer.addJudgement('perfect', voice, offsetMs, this.starPowerActive, '');
       this.onTimingFeedback(offsetMs, this.starPowerActive ? '⚡ PERFECT 2X!' : 'PERFECT!');
@@ -289,8 +289,8 @@ export class GameEngine {
         }
       }
 
-      const mult = this.starPowerActive ? 2 : 1;
-      this.score += (150 + Math.min(this.combo, 30) * 5) * mult;
+      const mult = (this.starPowerActive ? 2 : 1) * (this.speed >= 1.25 ? 1.2 : 1);
+      this.score += Math.round((150 + Math.min(this.combo, 30) * 5) * mult);
       this.offsets.push(offsetMs);
       const reason = offsetMs < 0 ? 'EARLY' : 'LATE';
       this.renderer.addJudgement('good', voice, offsetMs, this.starPowerActive, reason);
