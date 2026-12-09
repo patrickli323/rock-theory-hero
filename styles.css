@@ -1707,6 +1707,52 @@ body.star-power-active .neon-track-frame {
   color: var(--cyan);
 }
 
+.lb-diff-tabs {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.lb-diff-btn {
+  border: 1px solid #334155;
+  background: rgba(9, 15, 32, 0.85);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lb-diff-btn.active {
+  background: rgba(53, 232, 255, 0.22);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+.lb-diff-badge {
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 5px;
+  letter-spacing: 0.03em;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+.lb-diff-badge.hard {
+  background: rgba(255, 56, 104, 0.28);
+  border: 1px solid var(--crimson);
+  color: #fda4af;
+}
+
+.lb-diff-badge.normal {
+  background: rgba(53, 232, 255, 0.16);
+  border: 1px solid rgba(53, 232, 255, 0.45);
+  color: #7dd3fc;
+}
+
 .lb-empty {
   text-align: center;
   padding: 16px 8px;

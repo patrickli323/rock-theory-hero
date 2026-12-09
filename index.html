@@ -258,16 +258,8 @@
                 class="lb-input"
                 maxlength="16"
                 required
-                placeholder="暱稱（必填，1–16字）"
+                placeholder="輸入你的搖滾暱稱（1–16字）"
                 aria-label="玩家暱稱"
-              />
-              <input
-                type="text"
-                id="lb-input-class"
-                class="lb-input"
-                maxlength="16"
-                placeholder="班別/學號（選填，如 1A-陳大文）"
-                aria-label="班別或學號"
               />
             </div>
             <div class="lb-form-actions">
@@ -286,6 +278,7 @@
         </div>
 
         <div class="result-actions">
+          <button id="btn-share-score" class="accent-btn">📣 複製戰績挑戰好友 SHARE</button>
           <button id="btn-retry" class="rock-on-cta compact-cta">⚡ 再戰一場 RETRY</button>
           <button id="btn-next-stage" class="accent-btn">下一舞台 NEXT ▶</button>
           <button id="btn-back-menu" class="secondary-btn">返回選單</button>
@@ -391,6 +384,11 @@
         <button class="lb-tab" data-lb-stage="stage-2">Stage 2</button>
         <button class="lb-tab" data-lb-stage="stage-3">Stage 3</button>
         <button class="lb-tab" data-lb-stage="stage-4">Stage 4</button>
+      </div>
+      <div id="lb-diff-tabs" class="lb-diff-tabs" role="tablist">
+        <button class="lb-diff-btn active" data-lb-diff="all">全部 ALL</button>
+        <button class="lb-diff-btn" data-lb-diff="normal">Normal</button>
+        <button class="lb-diff-btn" data-lb-diff="hard">Hard ⚡</button>
       </div>
       <div id="modal-lb-list" class="lb-list lb-modal-list"></div>
       <button id="btn-close-leaderboard" class="secondary-btn" style="margin-top: 12px;">關閉 CLOSE</button>

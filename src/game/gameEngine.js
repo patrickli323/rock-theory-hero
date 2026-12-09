@@ -58,6 +58,8 @@ export class GameEngine {
     this.earlyCount = 0;
     this.lateCount = 0;
     this.offsets = [];
+    this.rollHits = 0;
+    this.finaleClimaxPlayed = false;
   }
 
   /**
@@ -99,6 +101,8 @@ export class GameEngine {
     this.earlyCount = 0;
     this.lateCount = 0;
     this.offsets = [];
+    this.rollHits = 0;
+    this.finaleClimaxPlayed = false;
 
     this.state = 'playing';
     this.isResuming = false;
@@ -203,6 +207,22 @@ export class GameEngine {
     if (this.onFramePulse) this.onFramePulse(voice);
 
     const currentBeat = this._getCurrentBeat();
+    const [beatsPerMeasure] = this.stage.timeSignature;
+    const totalBeats = this.stage.totalMeasures * beatsPerMeasure;
+
+    // Finale Drum Roll Zone: free rapid alternating hits with crescendo bonus!
+    if (currentBeat >= totalBeats - 0.15 && currentBeat <= totalBeats + beatsPerMeasure + 0.15) {
+      this.rollHits++;
+      if (this.rollHits <= 30) {
+        const rollPts = this.speed >= 1.25 ? 144 : 120;
+        this.score += rollPts;
+      }
+      this.renderer.addJudgement('roll', voice, null, true, `🔥 ${this.rollHits} ROLL!`);
+      this.onMascotState('hit', Math.max(this.combo, 12), true);
+      this.onHudUpdate(this._getHudSnapshot(currentBeat));
+      return;
+    }
+
     const missWindowBeats = MISS_MS / 1000 / this.secPerBeat;
 
     // Find closest pending non-rest note within hit window
@@ -265,7 +285,12 @@ export class GameEngine {
         if (this.gauge >= 100) {
           this.starPowerActive = true;
           this.gauge = 100;
+          soundEngine.playPickSlide();
+          soundEngine.playCrowdCheer(1.0);
         }
+      }
+      if (this.combo === 15 || this.combo === 30 || this.combo === 50) {
+        soundEngine.playCrowdCheer(0.85);
       }
 
       const mult = (this.starPowerActive ? 2 : 1) * (this.speed >= 1.25 ? 1.2 : 1);
@@ -286,7 +311,12 @@ export class GameEngine {
         if (this.gauge >= 100) {
           this.starPowerActive = true;
           this.gauge = 100;
+          soundEngine.playPickSlide();
+          soundEngine.playCrowdCheer(1.0);
         }
+      }
+      if (this.combo === 15 || this.combo === 30 || this.combo === 50) {
+        soundEngine.playCrowdCheer(0.85);
       }
 
       const mult = (this.starPowerActive ? 2 : 1) * (this.speed >= 1.25 ? 1.2 : 1);
@@ -417,6 +447,14 @@ export class GameEngine {
       this.onHudUpdate(this._getHudSnapshot(currentBeat));
     }
 
+    // Finale Drum Roll Climax Crash + Crowd Roar
+    const rollEndBeat = totalBeats + beatsPerMeasure;
+    if (!this.finaleClimaxPlayed && currentBeat >= rollEndBeat) {
+      this.finaleClimaxPlayed = true;
+      soundEngine.playCrash(undefined, 1.25);
+      soundEngine.playCrowdCheer(1.3);
+    }
+
     // Render canvas
     this.renderer.render({
       currentBeat,
@@ -426,10 +464,11 @@ export class GameEngine {
       showCounting: this.showCounting,
       combo: this.combo,
       isStarPower: this.starPowerActive,
+      rollHits: this.rollHits,
     });
 
-    // Finish check
-    if (currentBeat >= totalBeats + 1.2) {
+    // Finish check (after Finale Drum Roll measure)
+    if (currentBeat >= rollEndBeat + 1.0) {
       this._finishStage();
       return;
     }
@@ -439,7 +478,7 @@ export class GameEngine {
 
   _getHudSnapshot(currentBeat = 0) {
     const [beatsPerMeasure] = this.stage ? this.stage.timeSignature : [4];
-    const totalBeats = this.stage ? this.stage.totalMeasures * beatsPerMeasure : 1;
+    const totalBeats = this.stage ? (this.stage.totalMeasures + 1) * beatsPerMeasure : 1;
     const progressPct = Math.max(0, Math.min(100, (currentBeat / totalBeats) * 100));
     return {
       score: this.score,

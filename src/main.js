@@ -111,8 +111,8 @@ const resBadges = document.getElementById('res-badges');
 const lbSpeedNotice = document.getElementById('lb-speed-notice');
 const lbEntryForm = document.getElementById('lb-entry-form');
 const lbInputName = document.getElementById('lb-input-name');
-const lbInputClass = document.getElementById('lb-input-class');
 const btnLbSubmit = document.getElementById('btn-lb-submit');
+const btnShareScore = document.getElementById('btn-share-score');
 const lbFormMsg = document.getElementById('lb-form-msg');
 const resultLbList = document.getElementById('result-lb-list');
 const resultLbBadge = document.getElementById('result-lb-badge');
@@ -291,6 +291,7 @@ function initSettingsControls() {
 
 function showScreen(target) {
   if (target === splashScreen) {
+    soundEngine.stopMenuBgm();
     splashScreen.classList.add('active');
     appShell.classList.add('hidden');
     appShell.classList.remove('wide-game-mode');
@@ -304,6 +305,11 @@ function showScreen(target) {
   appShell.classList.toggle('wide-game-mode', target === gameScreen);
   [menuScreen, gameScreen, resultScreen].forEach((s) => s.classList.remove('active'));
   target.classList.add('active');
+  if (target === menuScreen) {
+    soundEngine.startMenuBgm();
+  } else {
+    soundEngine.stopMenuBgm();
+  }
   if (target !== gameScreen) {
     document.body.classList.remove('star-power-active');
   }
@@ -387,23 +393,33 @@ function startStage(index) {
 /**
  * Safely render Top-10 leaderboard rows using textContent (XSS-safe).
  */
-function renderLeaderboardList(container, entries, highlightName = '') {
+function renderLeaderboardList(container, entries, highlightName = '', diffFilter = 'all') {
   container.innerHTML = '';
-  if (!entries || entries.length === 0) {
+  const filtered = (entries || []).filter((item) => {
+    const spd = Number(item.speed) || 1;
+    if (diffFilter === 'hard') return spd >= 1.2;
+    if (diffFilter === 'normal') return spd < 1.2;
+    return true;
+  });
+
+  if (filtered.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'lb-empty';
-    empty.textContent = '目前尚無上榜紀錄，快用 Normal 或 Hard 難度搶下第一名吧！';
+    empty.textContent =
+      diffFilter === 'all'
+        ? '目前尚無上榜紀錄，快用 Normal 或 Hard 難度搶下第一名吧！'
+        : `此難度（${diffFilter.toUpperCase()}）尚無上榜紀錄，等你來破紀錄！`;
     container.appendChild(empty);
     return;
   }
 
   const normHighlight = highlightName ? highlightName.trim().toLowerCase() : '';
 
-  entries.forEach((item, idx) => {
+  filtered.forEach((item, idx) => {
     const name = item.playerName || item.player_name || 'Anonymous';
-    const classCode = item.classCode || item.class_code || '';
     const score = Number(item.score) || 0;
     const rank = item.rank || 'C';
+    const isHard = Number(item.speed) >= 1.2;
 
     const row = document.createElement('div');
     row.className = 'lb-row';
@@ -418,17 +434,15 @@ function renderLeaderboardList(container, entries, highlightName = '') {
     const playerEl = document.createElement('div');
     playerEl.className = 'lb-player';
 
-    const nameEl = document.createElement('span');
-    nameEl.className = 'lb-name';
-    nameEl.textContent = name;
-    playerEl.appendChild(nameEl);
+    const nameRow = document.createElement('span');
+    nameRow.className = 'lb-name';
+    nameRow.textContent = name;
 
-    if (classCode) {
-      const clsEl = document.createElement('span');
-      clsEl.className = 'lb-class';
-      clsEl.textContent = classCode;
-      playerEl.appendChild(clsEl);
-    }
+    const diffBadge = document.createElement('span');
+    diffBadge.className = `lb-diff-badge ${isHard ? 'hard' : 'normal'}`;
+    diffBadge.textContent = isHard ? 'HARD' : 'NORMAL';
+    nameRow.appendChild(diffBadge);
+    playerEl.appendChild(nameRow);
 
     const scoreEl = document.createElement('span');
     scoreEl.className = 'lb-score';
@@ -514,7 +528,6 @@ async function showResultScreen(res, isNewBest = false) {
     if (qualifies) {
       const saved = leaderboardClient.getSavedPlayerProfile();
       lbInputName.value = saved.playerName || '';
-      lbInputClass.value = saved.classCode || '';
       lbEntryForm.classList.remove('hidden');
     }
   }
@@ -526,7 +539,7 @@ lbEntryForm.addEventListener('submit', async (e) => {
   if (!lastResult) return;
 
   const playerName = lbInputName.value.trim();
-  const classCode = lbInputClass.value.trim();
+  const classCode = '';
   if (!playerName) {
     lbFormMsg.textContent = '請輸入暱稱（1–16字）';
     lbFormMsg.classList.add('err');
@@ -572,17 +585,55 @@ lbEntryForm.addEventListener('submit', async (e) => {
   }
 });
 
-// Menu Top-10 Leaderboard Modal
+// One-Click Share Score Challenge Button
+if (btnShareScore) {
+  btnShareScore.addEventListener('click', async () => {
+    if (!lastResult) return;
+    const diffLabel = lastResult.speed >= 1.25 ? 'Hard' : lastResult.speed < 1 ? 'Easy' : 'Normal';
+    const shareUrl = window.location.origin.startsWith('http')
+      ? window.location.origin + '/'
+      : 'https://dashing-bublanina-1a040e.netlify.app/';
+    const text = `🎸 我在《搖滾節拍！樂理英雄》${lastResult.stage.title}（${diffLabel}）拿下 ${lastResult.rank} 級 ${lastResult.score.toLocaleString()} 分（準確率 ${lastResult.accuracy}%）！敢來挑戰我的紀錄嗎？⚡\n${shareUrl}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      btnShareScore.textContent = '✓ 已複製戰績！快貼給朋友挑戰';
+      setTimeout(() => {
+        btnShareScore.textContent = '📣 複製戰績挑戰好友 SHARE';
+      }, 2400);
+    } catch {
+      window.prompt('複製以下戰績傳給朋友挑戰：', text);
+    }
+  });
+}
+
+// Menu Top-10 Leaderboard Modal (with Stage + Difficulty Filter)
+let modalLbStage = 'stage-1';
+let modalLbDiff = 'all';
+let modalLbCache = [];
+
 async function loadModalLeaderboard(stageId) {
+  modalLbStage = stageId;
   document.querySelectorAll('#lb-stage-tabs .lb-tab').forEach((tab) => {
     tab.classList.toggle('active', tab.dataset.lbStage === stageId);
   });
   modalLbList.innerHTML = '<div class="lb-empty">載入英雄榜中...</div>';
   const board = await leaderboardClient.fetchTop10(stageId);
+  modalLbCache = board.top10 || [];
   modalLbBadge.textContent = board.isLocalFallback ? '本機模擬榜' : '全球英雄榜';
   const saved = leaderboardClient.getSavedPlayerProfile();
-  renderLeaderboardList(modalLbList, board.top10, saved.playerName);
+  renderLeaderboardList(modalLbList, modalLbCache, saved.playerName, modalLbDiff);
 }
+
+document.querySelectorAll('#lb-diff-tabs .lb-diff-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    modalLbDiff = btn.dataset.lbDiff || 'all';
+    document.querySelectorAll('#lb-diff-tabs .lb-diff-btn').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    const saved = leaderboardClient.getSavedPlayerProfile();
+    renderLeaderboardList(modalLbList, modalLbCache, saved.playerName, modalLbDiff);
+  });
+});
 
 document.getElementById('btn-open-leaderboard').addEventListener('click', () => {
   leaderboardModal.classList.remove('hidden');
@@ -600,10 +651,10 @@ document.querySelectorAll('#lb-stage-tabs .lb-tab').forEach((tab) => {
   });
 });
 
-// Splash Screen -> Enter Menu
+// Splash Screen -> Play Exciting Stinger + Enter Menu with Rock BGM
 function enterMenuFromSplash() {
   soundEngine.ensureContext();
-  soundEngine.playKa();
+  soundEngine.playStartStinger();
   renderStageCarousel();
   showScreen(menuScreen);
 }

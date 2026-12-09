@@ -35,6 +35,11 @@ class SoundEngine {
     this.bgmVolume = 1.0;
     this.drumVolume = 1.0;
 
+    // Menu BGM loop state
+    this.menuTimer = null;
+    this.menuStep = 0;
+    this.menuNextTime = 0;
+
     // Pre-rendered studio drum kit buffers
     this.drums = {
       playerKick: null,
@@ -847,6 +852,187 @@ class SoundEngine {
         this.playBackingNote(0, t, 1.0, 'crash', 'jrock', 0.9);
       }
     });
+    if (isTop) this.playCrowdCheer(1.0);
+  }
+
+  /**
+   * Exciting rock stinger when pressing PLAY NOW on the Splash Screen!
+   */
+  playStartStinger() {
+    const ctx = this.ensureContext();
+    const now = ctx.currentTime;
+    // Rising rock power-chord hit + crash + pick slide + cheer
+    this.playBackingNote(0, now, 1.1, 'crash', 'jrock', 1.15);
+    this.playBackingNote(40, now, 0.65, 'bass', 'jrock', 1.1);
+    this.playBackingNote(64, now, 0.55, 'chord', 'jrock', 1.15);
+    this.playBackingNote(71, now, 0.55, 'chord', 'jrock', 1.05);
+    this.playBackingNote(76, now + 0.08, 0.45, 'melody', 'jrock', 1.15);
+    this.playBackingNote(79, now + 0.18, 0.5, 'melody', 'jrock', 1.2);
+    this.playPickSlide(now);
+    this.playCrowdCheer(0.85, now + 0.06);
+  }
+
+  /**
+   * Classic electric guitar pick-slide sweep (Star Power / Start Stinger).
+   * @param {number} [when]
+   */
+  playPickSlide(when) {
+    const ctx = this.ensureContext();
+    const t = when ?? ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = this.driveCurve;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.setValueAtTime(3.2, t);
+    bp.frequency.setValueAtTime(520, t);
+    bp.frequency.exponentialRampToValueAtTime(3400, t + 0.34);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.18, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, t);
+    osc.frequency.exponentialRampToValueAtTime(880, t + 0.34);
+
+    osc.connect(shaper);
+    shaper.connect(bp);
+    bp.connect(g);
+    g.connect(this.bgmBus);
+    osc.start(t);
+    osc.stop(t + 0.4);
+  }
+
+  /**
+   * Arena Crowd Cheer soundscape (Combo milestones, Star Power, Finale Roll climax).
+   * @param {number} [intensity]
+   * @param {number} [when]
+   */
+  playCrowdCheer(intensity = 1.0, when) {
+    const ctx = this.ensureContext();
+    const t = when ?? ctx.currentTime;
+    const dur = 1.15;
+
+    // Synthesize stereo crowd roar buffer
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const progress = i / len;
+        const env = Math.sin(Math.pow(progress, 0.55) * Math.PI);
+        // Subtle applause modulation
+        const clap = 0.75 + 0.25 * Math.sin(i * 0.018 + ch * 1.7);
+        data[i] = (Math.random() * 2 - 1) * env * clap;
+      }
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+
+    // Formant-like bandpass filters give realistic "WOOOAAAH!" stadium roar
+    const f1 = ctx.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.frequency.setValueAtTime(880, t);
+    f1.frequency.linearRampToValueAtTime(1180, t + 0.35);
+    f1.Q.setValueAtTime(1.4, t);
+
+    const f2 = ctx.createBiquadFilter();
+    f2.type = 'highshelf';
+    f2.frequency.setValueAtTime(2600, t);
+    f2.gain.setValueAtTime(-4, t);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.32 * Math.min(1.4, intensity), t);
+
+    src.connect(f1);
+    f1.connect(f2);
+    f2.connect(g);
+    g.connect(this.bgmBus);
+    g.connect(this.reverbSend);
+    src.start(t);
+    src.stop(t + dur + 0.05);
+  }
+
+  /**
+   * Play a dramatic Arena Crash Cymbal hit.
+   * @param {number} [when]
+   * @param {number} [velocity]
+   */
+  playCrash(when, velocity = 1.1) {
+    const ctx = this.ensureContext();
+    this.playBackingNote(0, when ?? ctx.currentTime, 1.1, 'crash', 'jrock', velocity);
+  }
+
+  /**
+   * Start upbeat looping Arena Rock Menu BGM (124 BPM, 4-bar rock anthem loop).
+   */
+  startMenuBgm() {
+    if (this.menuTimer !== null) return;
+    const ctx = this.ensureContext();
+    const stepSec = 60 / 124 / 2; // Eighth-note step at 124 BPM
+    this.menuStep = 0;
+    this.menuNextTime = ctx.currentTime + 0.28;
+
+    // 32 eighth-note steps (4 bars): E5 -> C#5 -> A5 -> B5 upbeat J-Rock riff
+    const bassRoots = [40, 40, 40, 40, 40, 40, 40, 40, 49, 49, 49, 49, 49, 49, 49, 49,
+                       45, 45, 45, 45, 45, 45, 45, 45, 47, 47, 47, 47, 47, 47, 47, 47];
+    const riffMidi = [
+      76, 0, 76, 79, 81, 0, 79, 76,
+      73, 0, 73, 76, 79, 0, 76, 73,
+      69, 0, 73, 76, 81, 0, 79, 76,
+      71, 0, 76, 79, 83, 0, 79, 76,
+    ];
+
+    this.menuTimer = window.setInterval(() => {
+      if (!this.ctx || this.ctx.state !== 'running') return;
+      while (this.menuNextTime < this.ctx.currentTime + 0.16) {
+        const s = this.menuStep % 32;
+        const t = this.menuNextTime;
+        const barStep = s % 8;
+
+        // Driving rock drums
+        if (barStep === 0 || barStep === 5) {
+          this.playBackingNote(0, t, 0.2, 'kick', 'jrock', 0.85);
+        }
+        if (barStep === 2 || barStep === 6) {
+          this.playBackingNote(0, t, 0.2, 'snare', 'jrock', 0.72);
+        }
+        this.playBackingNote(0, t, 0.1, 'shaker', 'jrock', barStep % 2 === 0 ? 0.55 : 0.35);
+        if (s === 0) {
+          this.playBackingNote(0, t, 0.9, 'crash', 'jrock', 0.55);
+        }
+
+        // Bass & Power Chords
+        if (barStep === 0 || barStep === 3 || barStep === 6) {
+          this.playBackingNote(bassRoots[s], t, stepSec * 1.8, 'bass', 'jrock', 0.72);
+        }
+        if (barStep === 0 || barStep === 4) {
+          this.playBackingNote(bassRoots[s] + 24, t, stepSec * 3.2, 'chord', 'jrock', 0.58);
+        }
+
+        // Catchy upbeat guitar lead
+        const lead = riffMidi[s];
+        if (lead > 0) {
+          this.playBackingNote(lead, t, stepSec * 1.4, 'melody', 'jrock', 0.62);
+        }
+
+        this.menuNextTime += stepSec;
+        this.menuStep++;
+      }
+    }, 35);
+  }
+
+  /**
+   * Stop Menu BGM cleanly (e.g. when entering gameplay).
+   */
+  stopMenuBgm() {
+    if (this.menuTimer !== null) {
+      clearInterval(this.menuTimer);
+      this.menuTimer = null;
+    }
   }
 }
 

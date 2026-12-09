@@ -96,7 +96,11 @@ export class NotationRenderer {
     let color = '#fb7185';
     let sub = '';
 
-    if (judgement === 'rest') {
+    if (judgement === 'roll') {
+      label = reason || '🔥 ROLL!';
+      color = '#ffd84d';
+      sub = 'CRESCENDO < !';
+    } else if (judgement === 'rest') {
       label = reason || '噓！休止符';
       color = '#fbbf24';
       sub = '保持安靜 SHH!';
@@ -140,7 +144,11 @@ export class NotationRenderer {
       },
     ];
 
-    if (judgement === 'rest') {
+    if (judgement === 'roll') {
+      label = reason || '🔥 ROLL!';
+      color = '#ffd84d';
+      sub = 'CRESCENDO < !';
+    } else if (judgement === 'rest') {
       this.hitEffects.push({ x: hitX, y: midY, color: '#fbbf24', life: 0.9 });
       return;
     }
@@ -296,6 +304,60 @@ export class NotationRenderer {
           }
         }
       }
+    }
+
+    // 2b. Finale Drum Roll Zone + Musical Crescendo (<) Notation
+    const rollStartBeat = totalMeasures * beatsPerMeasure;
+    const rollEndBeat = rollStartBeat + beatsPerMeasure;
+    if (rollEndBeat >= visibleStartBeat && rollStartBeat <= visibleEndBeat) {
+      const rx1 = hitX + (rollStartBeat - currentBeat) * pxPerBeat;
+      const rx2 = hitX + (rollEndBeat - currentBeat) * pxPerBeat;
+      const rw = Math.max(20, rx2 - rx1);
+
+      ctx.save();
+      const rollGrad = ctx.createLinearGradient(rx1, 0, rx2, 0);
+      rollGrad.addColorStop(0, 'rgba(255, 184, 0, 0.22)');
+      rollGrad.addColorStop(0.5, 'rgba(255, 122, 24, 0.45)');
+      rollGrad.addColorStop(1, 'rgba(255, 56, 104, 0.65)');
+      ctx.fillStyle = rollGrad;
+      ctx.strokeStyle = '#ffd84d';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(rx1, kaY - 18, rw, donY - kaY + 36, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Label inside roll zone
+      ctx.fillStyle = '#fff9c4';
+      ctx.font = '900 italic 14px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#ff7a18';
+      ctx.shadowBlur = 10;
+      ctx.fillText('🔥 FREE DRUM ROLL 瘋狂連打! 🔥', rx1 + rw / 2, midY + 4);
+      ctx.shadowBlur = 0;
+
+      // Musical Crescendo Hairpin (<) from p -> ff underneath
+      const cy = h - 13;
+      const hx1 = rx1 + 24;
+      const hx2 = rx2 - 26;
+      if (hx2 > hx1 + 24) {
+        ctx.font = 'italic 900 12px Georgia, serif';
+        ctx.fillStyle = '#35e8ff';
+        ctx.textAlign = 'right';
+        ctx.fillText('p', hx1 - 6, cy + 4);
+        ctx.fillStyle = '#ff3868';
+        ctx.textAlign = 'left';
+        ctx.fillText('ff', hx2 + 6, cy + 4);
+
+        ctx.strokeStyle = '#ffd84d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(hx2, cy - 6);
+        ctx.lineTo(hx1, cy);
+        ctx.lineTo(hx2, cy + 6);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // 3. Glowing Horizontal Neon Strings

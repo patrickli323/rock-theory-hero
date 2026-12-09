@@ -258,6 +258,38 @@
       color: var(--muted);
     }
 
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      background: rgba(9, 13, 24, 0.85);
+      border: 1px solid rgba(53, 232, 255, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .summary-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .summary-val {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-val.gold { color: var(--gold); }
+    .summary-val.cyan { color: var(--cyan); }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -289,6 +321,21 @@
     <section id="dashboard-view" class="card hidden">
       <div id="dash-alert" class="alert hidden"></div>
 
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span class="summary-label">總上榜人次</span>
+          <span id="sum-total" class="summary-val">0</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">平均準確率</span>
+          <span id="sum-avg-acc" class="summary-val cyan">0%</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">S 級人數</span>
+          <span id="sum-s-count" class="summary-val gold">0</span>
+        </div>
+      </div>
+
       <div class="toolbar">
         <div class="toolbar-left">
           <select id="stage-filter" aria-label="篩選關卡">
@@ -298,7 +345,7 @@
             <option value="stage-3">Stage 3：3/4 三連音獨奏</option>
             <option value="stage-4">Stage 4：6/8 複拍子聖歌</option>
           </select>
-          <input id="search-input" type="search" placeholder="搜尋挑戰者名稱或班別..." />
+          <input id="search-input" type="search" placeholder="搜尋挑戰者名稱..." />
           <button id="btn-refresh" class="btn btn-ghost btn-sm" type="button">🔄 重新整理</button>
         </div>
 
@@ -320,7 +367,7 @@
               <th>#</th>
               <th>關卡</th>
               <th>挑戰者名稱</th>
-              <th>班別 / 學號</th>
+              <th>難度</th>
               <th>最高分數</th>
               <th>準確率</th>
               <th>等級</th>
@@ -398,11 +445,22 @@
       const q = searchInput.value.trim().toLowerCase();
       const filtered = allEntries.filter((item) => {
         if (!q) return true;
-        return (
-          (item.playerName || '').toLowerCase().includes(q) ||
-          (item.classCode || '').toLowerCase().includes(q)
-        );
+        return (item.playerName || '').toLowerCase().includes(q);
       });
+
+      // Update Teacher Summary Stats Cards
+      const sumTotal = document.getElementById('sum-total');
+      const sumAvgAcc = document.getElementById('sum-avg-acc');
+      const sumSCount = document.getElementById('sum-s-count');
+      if (sumTotal && sumAvgAcc && sumSCount) {
+        sumTotal.textContent = String(filtered.length);
+        const avgAcc =
+          filtered.length > 0
+            ? Math.round(filtered.reduce((a, r) => a + (Number(r.accuracy) || 0), 0) / filtered.length)
+            : 0;
+        sumAvgAcc.textContent = `${avgAcc}%`;
+        sumSCount.textContent = String(filtered.filter((r) => r.rank === 'S').length);
+      }
 
       statusCount.textContent = `顯示 ${filtered.length} 筆紀錄（此篩選總計 ${allEntries.length} 筆）`;
       tableBody.innerHTML = '';
@@ -426,9 +484,11 @@
         tdName.textContent = item.playerName;
         tdName.style.fontWeight = '700';
 
-        const tdClass = document.createElement('td');
-        tdClass.textContent = item.classCode || '—';
-        tdClass.style.color = '#cbd5e1';
+        const tdDiff = document.createElement('td');
+        const isHard = Number(item.speed) >= 1.2;
+        tdDiff.textContent = isHard ? 'Hard ⚡' : 'Normal';
+        tdDiff.style.color = isHard ? '#fda4af' : '#7dd3fc';
+        tdDiff.style.fontWeight = '700';
 
         const tdScore = document.createElement('td');
         tdScore.className = 'score-cell';
@@ -458,7 +518,7 @@
         delBtn.addEventListener('click', () => handleDelete(item));
         tdAction.appendChild(delBtn);
 
-        tr.append(tdIdx, tdStage, tdName, tdClass, tdScore, tdAcc, tdRank, tdCombo, tdTime, tdAction);
+        tr.append(tdIdx, tdStage, tdName, tdDiff, tdScore, tdAcc, tdRank, tdCombo, tdTime, tdAction);
         tableBody.appendChild(tr);
       });
     }

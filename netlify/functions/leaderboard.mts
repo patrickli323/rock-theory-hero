@@ -188,10 +188,9 @@ export default async (req: Request, context: Context): Promise<Response> => {
           return jsonResponse({ error: "連擊數超過有效命中數" }, 400);
         }
 
-        // Max per-note score in gameEngine.js (including Hard 1.2x bonus):
-        // Perfect: (300 + min(combo, 30) * 10) * 2 * difficultyMult <= 1200 * difficultyMult
-        // Good:    (150 + min(combo, 30) * 5) * 2 * difficultyMult <= 600 * difficultyMult
-        const maxPossibleScore = Math.ceil((perfectCount * 1200 + goodCount * 600) * difficultyMult) + 10;
+        // Max per-note score in gameEngine.js (including Hard 1.2x bonus + up to 30 Finale Drum Roll hits):
+        const maxRollBonus = Math.ceil(30 * 120 * difficultyMult);
+        const maxPossibleScore = Math.ceil((perfectCount * 1200 + goodCount * 600) * difficultyMult) + maxRollBonus + 20;
         if (score > maxPossibleScore) {
           return jsonResponse({ error: "分數超出本關理論上限，已拒絕提交" }, 400);
         }
@@ -200,7 +199,7 @@ export default async (req: Request, context: Context): Promise<Response> => {
         if (Math.abs(accuracy - expectedAccuracy) > 2) {
           return jsonResponse({ error: "準確率與命中統計不符" }, 400);
         }
-      } else if (score > Math.ceil(STAGE_NOTE_COUNTS[stageId] * 1200 * difficultyMult) + 10) {
+      } else if (score > Math.ceil((STAGE_NOTE_COUNTS[stageId] * 1200 + 3600) * difficultyMult) + 20) {
         return jsonResponse({ error: "分數超出理論上限" }, 400);
       }
 
