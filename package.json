@@ -1,0 +1,11 @@
+{
+  "name": "rock-beat-music-theory-hero",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "搖滾節拍！樂理英雄 — 節奏視奏互動遊戲與全球 Top 10 排行榜後台",
+  "dependencies": {
+    "@netlify/database": "latest",
+    "@netlify/functions": "latest"
+  }
+}

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>老師管理後台 — 搖滾節拍！樂理英雄</title>
+  <style>
+    :root {
+      --bg: #080c18;
+      --panel: #11182b;
+      --panel-2: #18223a;
+      --border: rgba(56, 189, 248, 0.28);
+      --cyan: #22d3ee;
+      --pink: #f43f5e;
+      --gold: #facc15;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top, #151e38 0%, var(--bg) 60%);
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .login-card {
+      max-width: 420px;
+      margin: 60px auto;
+      text-align: center;
+    }
+
+    .login-card h2 {
+      margin: 0 0 8px;
+      color: var(--gold);
+    }
+
+    .login-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #111827;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-bar {
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .alert-error {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    .alert-success {
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #cffafe;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--cyan);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    tr:hover td {
+      background: rgba(34, 211, 238, 0.05);
+    }
+
+    .rank-badge {
+      display: inline-block;
+      min-width: 26px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .rank-S { background: rgba(250, 204, 21, 0.22); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.5); }
+    .rank-A { background: rgba(34, 211, 238, 0.18); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.45); }
+    .rank-B { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.45); }
+    .rank-C { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+
+    .score-cell {
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>🎸 搖滾節拍！樂理英雄 — 老師排行榜後台</h1>
+        <p>管理全球 Top 10 挑戰者紀錄、過濾不當名稱、匯出課堂 CSV 成績</p>
+      </div>
+      <div class="header-actions">
+        <a href="/" class="btn btn-ghost btn-sm">← 返回遊戲</a>
+        <button id="btn-logout" class="btn btn-ghost btn-sm hidden" type="button">登出</button>
+      </div>
+    </header>
+
+    <!-- Login View -->
+    <section id="login-view" class="card login-card">
+      <h2>🔒 老師管理員登入</h2>
+      <p>請輸入於 Netlify 環境變數設定的 <code>ADMIN_SECRET</code> 管理員密碼。</p>
+      <div id="login-error" class="alert alert-error hidden"></div>
+      <form id="login-form" class="login-form">
+        <input id="admin-password" type="password" placeholder="請輸入管理員密碼" autocomplete="current-password" required />
+        <button id="btn-login" class="btn btn-primary" type="submit">驗證並進入後台</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-view" class="card hidden">
+      <div id="dash-alert" class="alert hidden"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="stage-filter" aria-label="篩選關卡">
+            <option value="all">全部關卡 (Stage 1–4)</option>
+            <option value="stage-1">Stage 1：基礎與休止符</option>
+            <option value="stage-2">Stage 2：附點與切分律動</option>
+            <option value="stage-3">Stage 3：3/4 三連音獨奏</option>
+            <option value="stage-4">Stage 4：6/8 複拍子聖歌</option>
+          </select>
+          <input id="search-input" type="search" placeholder="搜尋挑戰者名稱或班別..." />
+          <button id="btn-refresh" class="btn btn-ghost btn-sm" type="button">🔄 重新整理</button>
+        </div>
+
+        <div class="toolbar-right">
+          <button id="btn-export-csv" class="btn btn-gold btn-sm" type="button">📥 匯出 CSV</button>
+          <button id="btn-clear-stage" class="btn btn-danger btn-sm" type="button">🗑️ 清空目前篩選關卡</button>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="status-count">載入中...</span>
+        <span>註：每位玩家在同一關卡僅保留最高分紀錄；前台顯示各關前 10 名。</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>關卡</th>
+              <th>挑戰者名稱</th>
+              <th>班別 / 學號</th>
+              <th>最高分數</th>
+              <th>準確率</th>
+              <th>等級</th>
+              <th>最大連擊</th>
+              <th>更新時間</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="empty-state hidden">目前尚無任何符合條件的排行榜紀錄。</div>
+    </section>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'rock_theory_hero_admin_token_v1';
+    const STAGE_LABELS = {
+      'stage-1': 'Stage 1',
+      'stage-2': 'Stage 2',
+      'stage-3': 'Stage 3',
+      'stage-4': 'Stage 4',
+    };
+
+    const loginView = document.getElementById('login-view');
+    const dashboardView = document.getElementById('dashboard-view');
+    const loginForm = document.getElementById('login-form');
+    const passwordInput = document.getElementById('admin-password');
+    const loginError = document.getElementById('login-error');
+    const btnLogout = document.getElementById('btn-logout');
+
+    const stageFilter = document.getElementById('stage-filter');
+    const searchInput = document.getElementById('search-input');
+    const btnRefresh = document.getElementById('btn-refresh');
+    const btnExportCsv = document.getElementById('btn-export-csv');
+    const btnClearStage = document.getElementById('btn-clear-stage');
+    const dashAlert = document.getElementById('dash-alert');
+    const statusCount = document.getElementById('status-count');
+    const tableBody = document.getElementById('table-body');
+    const emptyState = document.getElementById('empty-state');
+
+    let allEntries = [];
+
+    function getToken() {
+      return sessionStorage.getItem(TOKEN_KEY) || '';
+    }
+
+    function setToken(token) {
+      if (token) sessionStorage.setItem(TOKEN_KEY, token);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    }
+
+    function showDashAlert(msg, type = 'success') {
+      dashAlert.textContent = msg;
+      dashAlert.className = `alert alert-${type}`;
+      dashAlert.classList.remove('hidden');
+      window.clearTimeout(showDashAlert._timer);
+      showDashAlert._timer = window.setTimeout(() => dashAlert.classList.add('hidden'), 4500);
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString('zh-HK', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allEntries.filter((item) => {
+        if (!q) return true;
+        return (
+          (item.playerName || '').toLowerCase().includes(q) ||
+          (item.classCode || '').toLowerCase().includes(q)
+        );
+      });
+
+      statusCount.textContent = `顯示 ${filtered.length} 筆紀錄（此篩選總計 ${allEntries.length} 筆）`;
+      tableBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      filtered.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+
+        const tdIdx = document.createElement('td');
+        tdIdx.textContent = String(idx + 1);
+
+        const tdStage = document.createElement('td');
+        tdStage.textContent = STAGE_LABELS[item.stageId] || item.stageId;
+
+        const tdName = document.createElement('td');
+        tdName.textContent = item.playerName;
+        tdName.style.fontWeight = '700';
+
+        const tdClass = document.createElement('td');
+        tdClass.textContent = item.classCode || '—';
+        tdClass.style.color = '#cbd5e1';
+
+        const tdScore = document.createElement('td');
+        tdScore.className = 'score-cell';
+        tdScore.textContent = Number(item.score).toLocaleString();
+
+        const tdAcc = document.createElement('td');
+        tdAcc.textContent = `${item.accuracy}%`;
+
+        const tdRank = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `rank-badge rank-${item.rank}`;
+        badge.textContent = item.rank;
+        tdRank.appendChild(badge);
+
+        const tdCombo = document.createElement('td');
+        tdCombo.textContent = `${item.maxCombo}x`;
+
+        const tdTime = document.createElement('td');
+        tdTime.textContent = formatDateTime(item.updatedAt || item.createdAt);
+        tdTime.style.color = '#94a3b8';
+
+        const tdAction = document.createElement('td');
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger btn-sm';
+        delBtn.textContent = '刪除';
+        delBtn.addEventListener('click', () => handleDelete(item));
+        tdAction.appendChild(delBtn);
+
+        tr.append(tdIdx, tdStage, tdName, tdClass, tdScore, tdAcc, tdRank, tdCombo, tdTime, tdAction);
+        tableBody.appendChild(tr);
+      });
+    }
+
+    async function loadEntries() {
+      const token = getToken();
+      if (!token) return;
+
+      statusCount.textContent = '載入中...';
+      const stageId = stageFilter.value;
+
+      try {
+        const res = await fetch(`/api/admin/leaderboard?stageId=${encodeURIComponent(stageId)}&format=json`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 401) {
+          setToken('');
+          showLogin(data.error || '密碼無效或已過期，請重新登入');
+          return;
+        }
+        if (!res.ok) {
+          showDashAlert(data.error || `讀取失敗 (${res.status})`, 'error');
+          return;
+        }
+
+        allEntries = Array.isArray(data.entries) ? data.entries : [];
+        renderTable();
+      } catch {
+        showDashAlert('無法連線至 /api/admin/leaderboard（請確認已部署至 Netlify 並啟用 Functions）', 'error');
+      }
+    }
+
+    async function handleDelete(item) {
+      const ok = window.confirm(`確定要刪除「${item.playerName}」（${STAGE_LABELS[item.stageId] || item.stageId}，分數 ${item.score}）的紀錄嗎？`);
+      if (!ok) return;
+
+      try {
+        const res = await fetch(`/api/admin/leaderboard?id=${encodeURIComponent(item.id)}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${getToken()}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showDashAlert(data.error || '刪除失敗', 'error');
+          return;
+        }
+        showDashAlert(`已成功刪除「${item.playerName}」的紀錄`);
+        await loadEntries();
+      } catch {
+        showDashAlert('刪除請求失敗，請稍後再試', 'error');
+      }
+    }
+
+    async function handleExportCsv() {
+      const stageId = stageFilter.value;
+      try {
+        const res = await fetch(`/api/admin/leaderboard?stageId=${encodeURIComponent(stageId)}&format=csv`, {
+          headers: { Authorization: `Bearer ${getToken()}` },
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          showDashAlert(data.error || '匯出失敗', 'error');
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rock-theory-leaderboard-${stageId}-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showDashAlert('已下載 CSV 成績表！');
+      } catch {
+        showDashAlert('匯出 CSV 失敗', 'error');
+      }
+    }
+
+    async function handleClearStage() {
+      const stageId = stageFilter.value;
+      const label = stageId === 'all' ? '【全部四個關卡的所有排行榜紀錄】' : `【${STAGE_LABELS[stageId]} 的全部紀錄】`;
+      const ok = window.confirm(`⚠️ 危險操作：確定要永久清空 ${label} 嗎？此操作無法復原！`);
+      if (!ok) return;
+
+      const confirmText = window.prompt('請輸入 CLEAR 以確認清空：');
+      if (confirmText !== 'CLEAR') {
+        showDashAlert('已取消清空操作', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/admin/leaderboard', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${getToken()}`,
+          },
+          body: JSON.stringify({ action: 'clear', stageId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showDashAlert(data.error || '清空失敗', 'error');
+          return;
+        }
+        showDashAlert(`已清空 ${data.deletedCount ?? 0} 筆紀錄`);
+        await loadEntries();
+      } catch {
+        showDashAlert('清空請求失敗', 'error');
+      }
+    }
+
+    function showLogin(errMsg = '') {
+      dashboardView.classList.add('hidden');
+      btnLogout.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      if (errMsg) {
+        loginError.textContent = errMsg;
+        loginError.classList.remove('hidden');
+      } else {
+        loginError.classList.add('hidden');
+      }
+    }
+
+    function showDashboard() {
+      loginView.classList.add('hidden');
+      dashboardView.classList.remove('hidden');
+      btnLogout.classList.remove('hidden');
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwd = passwordInput.value.trim();
+      if (!pwd) return;
+
+      loginError.classList.add('hidden');
+      try {
+        const res = await fetch('/api/admin/leaderboard?stageId=all&format=json', {
+          headers: { Authorization: `Bearer ${pwd}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showLogin(data.error || `登入失敗 (${res.status})`);
+          return;
+        }
+        setToken(pwd);
+        passwordInput.value = '';
+        allEntries = Array.isArray(data.entries) ? data.entries : [];
+        showDashboard();
+        renderTable();
+      } catch {
+        showLogin('無法連線至後端 API（本地靜態預覽不含 Netlify Functions，請部署至 Netlify 後使用）。');
+      }
+    });
+
+    btnLogout.addEventListener('click', () => {
+      setToken('');
+      allEntries = [];
+      showLogin();
+    });
+
+    stageFilter.addEventListener('change', loadEntries);
+    searchInput.addEventListener('input', renderTable);
+    btnRefresh.addEventListener('click', loadEntries);
+    btnExportCsv.addEventListener('click', handleExportCsv);
+    btnClearStage.addEventListener('click', handleClearStage);
+
+    // Auto-restore session if token exists
+    if (getToken()) {
+      showDashboard();
+      loadEntries();
+    }
+  </script>
+</body>
+</html>

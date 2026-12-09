@@ -1,0 +1,7 @@
+[build]
+  command = "mkdir -p dist && cp index.html styles.css admin.html dist/ && cp -R src assets dist/"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
