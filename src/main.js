@@ -2,6 +2,7 @@ import { STAGES } from './charts/stages.js';
 import { progressStore } from './storage/progressStore.js';
 import { leaderboardClient } from './storage/leaderboardClient.js';
 import { soundEngine } from './audio/soundEngine.js';
+import { micDetector } from './audio/micDetector.js';
 import { NotationRenderer } from './game/notationRenderer.js';
 import { GameEngine } from './game/gameEngine.js';
 import { MascotController } from './ui/mascot.js';
@@ -56,7 +57,13 @@ const settings = {
   bgmVolume: savedPrefs.bgmVolume,
   drumVolume: savedPrefs.drumVolume,
   swapPads: savedPrefs.swapPads,
+  micMode: false,
+  singleDrumMode: false,
 };
+
+function getLeaderboardStageKey(stageId, isSingleDrum) {
+  return isSingleDrum ? `${stageId}-1d` : stageId;
+}
 
 const MODE_LABELS = {
   easy: 'Easy',
@@ -89,8 +96,16 @@ const inputDrumVol = document.getElementById('input-drum-vol');
 const drumVolVal = document.getElementById('drum-vol-val');
 const toggleSwapPads = document.getElementById('toggle-swap-pads');
 const swapPadsDesc = document.getElementById('swap-pads-desc');
+const toggleMicMode = document.getElementById('toggle-mic-mode');
+const btnOpenMicCal = document.getElementById('btn-open-mic-cal');
+const gameMicStrip = document.getElementById('game-mic-strip');
+const gameMicLevel = document.getElementById('game-mic-level');
+const gameMicDetected = document.getElementById('game-mic-detected');
+const padGrid = document.getElementById('pad-grid');
+const padSingleWrap = document.getElementById('pad-single-wrap');
 const padLeft = document.getElementById('pad-left');
 const padRight = document.getElementById('pad-right');
+const padSingle = document.getElementById('pad-single');
 
 // Gameplay HUD elements
 const hudStageMeta = document.getElementById('hud-stage-meta');
@@ -120,6 +135,7 @@ const resultLbBadge = document.getElementById('result-lb-badge');
 // Modals
 const pauseModal = document.getElementById('pause-modal');
 const settingsModal = document.getElementById('settings-modal');
+const micCalModal = document.getElementById('mic-cal-modal');
 const guideModal = document.getElementById('guide-modal');
 const leaderboardModal = document.getElementById('leaderboard-modal');
 const modalLbList = document.getElementById('modal-lb-list');
@@ -376,8 +392,12 @@ function startStage(index) {
   const [top, bottom] = stage.timeSignature;
 
   const modeText = MODE_LABELS[settings.mode] || 'Normal';
-  hudStageMeta.textContent = `${stage.title} · ${top}/${bottom} 拍 · ${modeText} (BPM ${Math.round(stage.bpm * settings.speed)})`;
+  const drumText = settings.singleDrumMode ? '單鼓純節奏' : '雙鼓';
+  hudStageMeta.textContent = `${stage.title} · ${top}/${bottom} 拍 · ${drumText} · ${modeText} (BPM ${Math.round(stage.bpm * settings.speed)})`;
   hudTheoryTip.textContent = `💡 本關重點：${stage.theoryTip}`;
+
+  if (padGrid) padGrid.classList.toggle('hidden', settings.singleDrumMode);
+  if (padSingleWrap) padSingleWrap.classList.toggle('hidden', !settings.singleDrumMode);
 
   rockMeterWrap.classList.remove('star-power-max');
   document.body.classList.remove('star-power-active');
@@ -515,9 +535,11 @@ async function showResultScreen(res, isNewBest = false) {
 
   showScreen(resultScreen);
 
-  // Load live Top-10 for this stage
-  const board = await leaderboardClient.fetchTop10(res.stage.id);
-  resultLbBadge.textContent = board.isLocalFallback ? '本機模擬榜' : '全球英雄榜';
+  // Load live Top-10 for this stage & drum mode (2-drum vs 1-drum separate boards)
+  const lbStageKey = getLeaderboardStageKey(res.stage.id, res.singleDrumMode);
+  const board = await leaderboardClient.fetchTop10(lbStageKey);
+  const modeTag = res.singleDrumMode ? '單鼓' : '雙鼓';
+  resultLbBadge.textContent = board.isLocalFallback ? `${modeTag}·本機模擬榜` : `${modeTag}·全球英雄榜`;
   renderLeaderboardList(resultLbList, board.top10);
 
   if (res.speed < 1) {
@@ -552,7 +574,7 @@ lbEntryForm.addEventListener('submit', async (e) => {
   lbFormMsg.classList.remove('err');
 
   const resp = await leaderboardClient.submitScore({
-    stageId: lastResult.stage.id,
+    stageId: getLeaderboardStageKey(lastResult.stage.id, lastResult.singleDrumMode),
     playerName,
     classCode,
     score: lastResult.score,
@@ -606,23 +628,36 @@ if (btnShareScore) {
   });
 }
 
-// Menu Top-10 Leaderboard Modal (with Stage + Difficulty Filter)
+// Menu Top-10 Leaderboard Modal (with 2-Drum / 1-Drum + Stage + Difficulty Filter)
+let modalLbMode = 'dual'; // 'dual' | 'single'
 let modalLbStage = 'stage-1';
 let modalLbDiff = 'all';
 let modalLbCache = [];
 
 async function loadModalLeaderboard(stageId) {
   modalLbStage = stageId;
+  document.querySelectorAll('#lb-mode-tabs .lb-mode-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lbMode === modalLbMode);
+  });
   document.querySelectorAll('#lb-stage-tabs .lb-tab').forEach((tab) => {
     tab.classList.toggle('active', tab.dataset.lbStage === stageId);
   });
   modalLbList.innerHTML = '<div class="lb-empty">載入英雄榜中...</div>';
-  const board = await leaderboardClient.fetchTop10(stageId);
+  const lbKey = getLeaderboardStageKey(stageId, modalLbMode === 'single');
+  const board = await leaderboardClient.fetchTop10(lbKey);
   modalLbCache = board.top10 || [];
-  modalLbBadge.textContent = board.isLocalFallback ? '本機模擬榜' : '全球英雄榜';
+  const modeTag = modalLbMode === 'single' ? '單鼓' : '雙鼓';
+  modalLbBadge.textContent = board.isLocalFallback ? `${modeTag}·本機模擬榜` : `${modeTag}·全球英雄榜`;
   const saved = leaderboardClient.getSavedPlayerProfile();
   renderLeaderboardList(modalLbList, modalLbCache, saved.playerName, modalLbDiff);
 }
+
+document.querySelectorAll('#lb-mode-tabs .lb-mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    modalLbMode = btn.dataset.lbMode || 'dual';
+    loadModalLeaderboard(modalLbStage);
+  });
+});
 
 document.querySelectorAll('#lb-diff-tabs .lb-diff-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -637,6 +672,7 @@ document.querySelectorAll('#lb-diff-tabs .lb-diff-btn').forEach((btn) => {
 
 document.getElementById('btn-open-leaderboard').addEventListener('click', () => {
   leaderboardModal.classList.remove('hidden');
+  modalLbMode = settings.singleDrumMode ? 'single' : 'dual';
   const stageId = STAGES[activeStageIndex]?.id || 'stage-1';
   loadModalLeaderboard(stageId);
 });
@@ -707,6 +743,15 @@ document.getElementById('btn-rock-on').addEventListener('click', () => {
   startStage(activeStageIndex);
 });
 
+// Drum Mode Toggle (Dual 2-Drum vs Single 1-Drum Pure Rhythm)
+document.querySelectorAll('.drum-mode-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.drum-mode-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    settings.singleDrumMode = btn.dataset.drumMode === 'single';
+  });
+});
+
 // Difficulty Mode Controls (Easy / Normal / Hard)
 document.querySelectorAll('.speed-pill').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -764,8 +809,14 @@ document.getElementById('btn-back-menu').addEventListener('click', () => {
   showScreen(menuScreen);
 });
 
-// Keyboard & 2-Pad Left/Right Drum Controls (Supports Left/Right Swap)
+// Keyboard & Drum Pad Controls (Supports 2-Drum Swap + 1-Drum Any-Key)
 function getKeyMapping(code) {
+  if (settings.singleDrumMode) {
+    if (code === 'KeyD' || code === 'KeyF' || code === 'KeyJ' || code === 'KeyK' || code === 'Space') {
+      return { voice: 'ka', padId: 'pad-single' };
+    }
+    return null;
+  }
   const leftVoice = settings.swapPads ? 'don' : 'ka';
   const rightVoice = settings.swapPads ? 'ka' : 'don';
   if (code === 'KeyD' || code === 'KeyF') return { voice: leftVoice, padId: 'pad-left' };
@@ -874,4 +925,191 @@ window.addEventListener('resize', () => {
 
 // Initialize controls & menu carousel
 initSettingsControls();
+initMicModeControls();
 renderStageCarousel();
+
+function updateMicModeUI() {
+  if (toggleMicMode) toggleMicMode.checked = settings.micMode;
+  if (btnOpenMicCal) {
+    btnOpenMicCal.classList.toggle('mic-on', settings.micMode);
+    btnOpenMicCal.textContent = settings.micMode ? '🎙️ 收音中 ON' : '🎙️ 實體收音';
+  }
+  if (gameMicStrip) {
+    gameMicStrip.classList.toggle('hidden', !settings.micMode);
+  }
+}
+
+function initMicModeControls() {
+  const micErrorBox = document.getElementById('mic-error-box');
+  const micHzReadout = document.getElementById('mic-hz-readout');
+  const micMeterFill = document.getElementById('mic-meter-fill');
+  const micMeterThresh = document.getElementById('mic-meter-thresh');
+  const micLightSnare = document.getElementById('mic-light-snare');
+  const micLightKick = document.getElementById('mic-light-kick');
+  const btnStep1 = document.getElementById('btn-mic-step1');
+  const btnStep2 = document.getElementById('btn-mic-step2');
+  const btnStep3 = document.getElementById('btn-mic-step3');
+  const step1Status = document.getElementById('mic-step1-status');
+  const step2Status = document.getElementById('mic-step2-status');
+  const step3Status = document.getElementById('mic-step3-status');
+  const inputMicSens = document.getElementById('input-mic-sens');
+  const micSensVal = document.getElementById('mic-sens-val');
+
+  if (inputMicSens && micSensVal) {
+    const pct = Math.round((micDetector.cal.sensitivity || 1) * 100);
+    inputMicSens.value = String(pct);
+    micSensVal.textContent = `${pct}%`;
+    inputMicSens.addEventListener('input', (e) => {
+      const val = Number(e.target.value) || 100;
+      micSensVal.textContent = `${val}%`;
+      micDetector.setSensitivity(val / 100);
+    });
+  }
+
+  // Live audio meter callback
+  micDetector.onMeter = ({ rms, centroidHz, threshold }) => {
+    const levelPct = Math.min(100, Math.round((rms / 0.28) * 100));
+    const threshPct = Math.min(95, Math.round((threshold / 0.28) * 100));
+
+    if (!micCalModal.classList.contains('hidden')) {
+      if (micMeterFill) micMeterFill.style.width = `${levelPct}%`;
+      if (micMeterThresh) micMeterThresh.style.left = `${threshPct}%`;
+      if (micHzReadout) micHzReadout.textContent = `${Math.round(centroidHz)} Hz`;
+    }
+
+    if (settings.micMode && gameScreen.classList.contains('active') && gameMicLevel) {
+      gameMicLevel.style.width = `${levelPct}%`;
+    }
+  };
+
+  // Real-time acoustic hit callback
+  micDetector.onHit = (voice, meta) => {
+    // 1. Calibration modal live test lights
+    if (!micCalModal.classList.contains('hidden')) {
+      const el = voice === 'ka' ? micLightSnare : micLightKick;
+      if (el) {
+        el.classList.add('lit');
+        window.setTimeout(() => el.classList.remove('lit'), 180);
+      }
+      return;
+    }
+
+    // 2. Active gameplay hit
+    if (
+      settings.micMode &&
+      gameScreen.classList.contains('active') &&
+      pauseModal.classList.contains('hidden') &&
+      settingsModal.classList.contains('hidden')
+    ) {
+      const effectiveVoice = settings.singleDrumMode ? 'ka' : voice;
+      const targetPadId = settings.singleDrumMode
+        ? 'pad-single'
+        : padLeft?.dataset.voice === effectiveVoice
+        ? 'pad-left'
+        : 'pad-right';
+      triggerPadVisual(targetPadId, true);
+      window.setTimeout(() => triggerPadVisual(targetPadId, false), 95);
+      if (gameMicDetected) {
+        gameMicDetected.textContent = settings.singleDrumMode
+          ? `🥁 感應命中 (${Math.round(meta.centroidHz)}Hz)`
+          : effectiveVoice === 'ka'
+          ? `🔵 SNARE (${Math.round(meta.centroidHz)}Hz)`
+          : `🔴 KICK (${Math.round(meta.centroidHz)}Hz)`;
+      }
+      engine.handleHit(effectiveVoice);
+    }
+  };
+
+  async function openMicCalibration() {
+    settingsModal.classList.add('hidden');
+    micCalModal.classList.remove('hidden');
+    micErrorBox.classList.add('hidden');
+    soundEngine.stopMenuBgm();
+
+    const res = await micDetector.start();
+    if (!res.ok) {
+      micErrorBox.textContent = res.error;
+      micErrorBox.classList.remove('hidden');
+    } else if (micDetector.cal.calibrated) {
+      step2Status.textContent = `已校正：約 ${micDetector.cal.kickCentroid} Hz`;
+      step3Status.textContent = `已校正：約 ${micDetector.cal.snareCentroid} Hz`;
+    }
+  }
+
+  btnOpenMicCal?.addEventListener('click', openMicCalibration);
+  document.getElementById('btn-cal-from-settings')?.addEventListener('click', openMicCalibration);
+
+  toggleMicMode?.addEventListener('change', async (e) => {
+    if (e.target.checked) {
+      await openMicCalibration();
+    } else {
+      settings.micMode = false;
+      micDetector.stop();
+      updateMicModeUI();
+    }
+  });
+
+  btnStep1?.addEventListener('click', () => {
+    btnStep1.disabled = true;
+    step1Status.textContent = '量度中... 請保持安靜 1 秒';
+    micDetector.measureNoiseFloor((floor) => {
+      btnStep1.disabled = false;
+      step1Status.textContent = `✓ 底噪完成 (${(floor * 100).toFixed(1)}%)`;
+    });
+  });
+
+  btnStep2?.addEventListener('click', () => {
+    btnStep2.textContent = '請敲 3 下... (0/3)';
+    step2Status.textContent = '請敲擊你的大鼓物件（如桌面/大腿）3 下';
+    micDetector.startSampleCapture(
+      'don',
+      (cnt) => {
+        btnStep2.textContent = `請敲 3 下... (${cnt}/3)`;
+      },
+      (avgHz) => {
+        btnStep2.textContent = '重錄大鼓';
+        step2Status.textContent = `✓ KICK 基準：${avgHz} Hz`;
+      }
+    );
+  });
+
+  btnStep3?.addEventListener('click', () => {
+    btnStep3.textContent = '請敲 3 下... (0/3)';
+    step3Status.textContent = '請敲擊你的小鼓物件（如拍手/敲筆）3 下';
+    micDetector.startSampleCapture(
+      'ka',
+      (cnt) => {
+        btnStep3.textContent = `請敲 3 下... (${cnt}/3)`;
+      },
+      (avgHz) => {
+        btnStep3.textContent = '重錄小鼓';
+        step3Status.textContent = `✓ SNARE 基準：${avgHz} Hz`;
+      }
+    );
+  });
+
+  document.getElementById('btn-mic-enable-close')?.addEventListener('click', async () => {
+    micDetector.cancelCapture();
+    const res = await micDetector.start();
+    if (!res.ok) {
+      micErrorBox.textContent = res.error;
+      micErrorBox.classList.remove('hidden');
+      return;
+    }
+    settings.micMode = true;
+    updateMicModeUI();
+    micCalModal.classList.add('hidden');
+    if (menuScreen.classList.contains('active')) soundEngine.startMenuBgm();
+  });
+
+  document.getElementById('btn-mic-disable-close')?.addEventListener('click', () => {
+    micDetector.cancelCapture();
+    micDetector.stop();
+    settings.micMode = false;
+    updateMicModeUI();
+    micCalModal.classList.add('hidden');
+    if (menuScreen.classList.contains('active')) soundEngine.startMenuBgm();
+  });
+
+  updateMicModeUI();
+}

@@ -3,7 +3,10 @@ import type { Config, Context } from "@netlify/functions";
 import { getDatabase } from "@netlify/database";
 
 const db = getDatabase();
-const VALID_STAGES = new Set(["stage-1", "stage-2", "stage-3", "stage-4"]);
+const VALID_STAGES = new Set([
+  "stage-1", "stage-2", "stage-3", "stage-4",
+  "stage-1-1d", "stage-2-1d", "stage-3-1d", "stage-4-1d",
+]);
 
 interface AdminLeaderboardRow {
   id: number;

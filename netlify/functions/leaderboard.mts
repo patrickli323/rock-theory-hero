@@ -4,13 +4,20 @@ import { getDatabase } from "@netlify/database";
 
 const db = getDatabase();
 
-const VALID_STAGES = new Set(["stage-1", "stage-2", "stage-3", "stage-4"]);
+const VALID_STAGES = new Set([
+  "stage-1", "stage-2", "stage-3", "stage-4",
+  "stage-1-1d", "stage-2-1d", "stage-3-1d", "stage-4-1d",
+]);
 const VALID_RANKS = new Set(["S", "A", "B", "C"]);
 const STAGE_NOTE_COUNTS: Record<string, number> = {
   "stage-1": 85,
   "stage-2": 73,
   "stage-3": 66,
   "stage-4": 76,
+  "stage-1-1d": 85,
+  "stage-2-1d": 73,
+  "stage-3-1d": 66,
+  "stage-4-1d": 76,
 };
 
 const PROFANITY_LIST = [

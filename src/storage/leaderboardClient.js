@@ -5,7 +5,10 @@
 
 const PROFILE_STORAGE_KEY = 'rock_theory_hero_player_profile_v1';
 const LOCAL_LB_STORAGE_KEY = 'rock_theory_hero_local_leaderboard_v1';
-const VALID_STAGES = new Set(['stage-1', 'stage-2', 'stage-3', 'stage-4']);
+const VALID_STAGES = new Set([
+  'stage-1', 'stage-2', 'stage-3', 'stage-4',
+  'stage-1-1d', 'stage-2-1d', 'stage-3-1d', 'stage-4-1d',
+]);
 
 const PROFANITY_LIST = [
   'fuck', 'shit', 'bitch', 'asshole', 'cunt', 'dick', 'pussy', 'whore', 'slut', 'nigger', 'faggot',

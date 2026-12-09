@@ -85,6 +85,17 @@
         <div class="practice-body">
           <div class="speed-row">
             <div class="speed-label">
+              <strong>鼓組模式</strong>
+              <span>DRUM MODE</span>
+            </div>
+            <div class="speed-buttons" role="group" aria-label="鼓組模式">
+              <button class="drum-mode-pill active" data-drum-mode="dual">雙鼓 (大小鼓)</button>
+              <button class="drum-mode-pill" data-drum-mode="single">單鼓 (純節奏)</button>
+            </div>
+          </div>
+
+          <div class="speed-row">
+            <div class="speed-label">
               <strong>難度模式</strong>
               <span>DIFFICULTY</span>
             </div>
@@ -110,10 +121,13 @@
 
           <div class="practice-action-row">
             <button id="btn-open-settings" class="how-to-btn">
-              ⚙ 設定 SETTINGS
+              ⚙ 設定
+            </button>
+            <button id="btn-open-mic-cal" class="how-to-btn mic-pill-btn">
+              🎙️ 實體收音
             </button>
             <button id="btn-guide" class="how-to-btn">
-              <span class="info-circle">i</span> 玩法說明
+              <span class="info-circle">i</span> 說明
             </button>
             <button id="btn-open-leaderboard" class="lb-open-btn">
               🏆 英雄榜
@@ -192,7 +206,16 @@
         <div id="count-in-overlay" class="count-in-overlay hidden"></div>
       </div>
 
-      <!-- Bottom 2-Pad Left/Right Drum Controls (Swappable in Settings) -->
+      <!-- Optional Live Mic Status Strip (Visible when Mic Mode is ON) -->
+      <div id="game-mic-strip" class="game-mic-strip hidden">
+        <span class="mic-live-dot">🎙️ 收音打鼓中</span>
+        <div class="mic-live-bar">
+          <div id="game-mic-level" class="mic-live-fill"></div>
+        </div>
+        <span id="game-mic-detected" class="mic-detected-tag">等待敲擊...</span>
+      </div>
+
+      <!-- Bottom 2-Pad Left/Right Drum Controls (2-Drum Mode) -->
       <div id="pad-grid" class="pad-grid-2col" role="group" aria-label="搖滾節奏打擊按鍵">
         <button id="pad-left" class="taiko-zone neon-pad snare-pad" data-voice="ka" data-side="left">
           <div class="pad-wave" aria-hidden="true"></div>
@@ -204,6 +227,25 @@
           <div class="pad-wave" aria-hidden="true"></div>
           <div class="pad-icon-slot" aria-hidden="true"></div>
           <span class="pad-label">J / K | KICK 大鼓</span>
+        </button>
+      </div>
+
+      <!-- Bottom Single Wide Tap/Clap Pad (1-Drum Pure Rhythm Mode — Option B) -->
+      <div id="pad-single-wrap" class="pad-single-wrap hidden" role="group" aria-label="單鼓純節奏打擊鍵">
+        <button id="pad-single" class="taiko-zone neon-pad single-pad" data-voice="ka">
+          <div class="pad-wave" aria-hidden="true"></div>
+          <div class="pad-icon-slot" aria-hidden="true">
+            <svg class="pad-icon" viewBox="0 0 64 44" aria-hidden="true">
+              <ellipse cx="32" cy="14" rx="22" ry="8" fill="none" stroke="currentColor" stroke-width="3"/>
+              <path d="M10 14 V30 A22 8 0 0 0 54 30 V14" fill="none" stroke="currentColor" stroke-width="3"/>
+              <line x1="20" y1="21" x2="20" y2="35" stroke="currentColor" stroke-width="2"/>
+              <line x1="32" y1="22" x2="32" y2="37" stroke="currentColor" stroke-width="2"/>
+              <line x1="44" y1="21" x2="44" y2="35" stroke="currentColor" stroke-width="2"/>
+              <line x1="12" y1="6" x2="29" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="52" y1="6" x2="35" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="pad-label">🥁 TAP / CLAP · 單鼓節奏敲擊（任意鍵 D / F / J / K / Space）</span>
         </button>
       </div>
     </section>
@@ -341,8 +383,88 @@
             </span>
           </label>
         </div>
+
+        <div class="setting-item swap-row">
+          <div class="mic-setting-row">
+            <label class="neon-check">
+              <input type="checkbox" id="toggle-mic-mode" />
+              <span class="check-box"></span>
+              <span class="check-text">
+                <strong>🎙️ 實體收音打鼓模式（免按鍵）</strong>
+                <small>用拍手、敲桌或真實樂器遊玩（建議戴耳機）</small>
+              </span>
+            </label>
+            <button id="btn-cal-from-settings" class="mini-cal-btn" type="button">校正</button>
+          </div>
+        </div>
       </div>
       <button id="btn-close-settings" class="rock-on-cta compact-cta">完成設定 DONE</button>
+    </div>
+  </div>
+
+  <!-- 10-Second Acoustic Mic Calibration Modal -->
+  <div id="mic-cal-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="glass-panel modal-card mic-cal-card">
+      <h2>🎙️ 實體收音打鼓校正精靈</h2>
+      <p class="mic-headphone-tip">🎧 強烈建議<strong>戴上耳機</strong>，避免手機喇叭音樂干擾收音！</p>
+
+      <div id="mic-error-box" class="mic-error-box hidden"></div>
+
+      <!-- Live Input Level Meter -->
+      <div class="mic-meter-panel">
+        <div class="offset-header">
+          <span><strong>即時收音音量</strong></span>
+          <span id="mic-hz-readout" class="offset-val">0 Hz</span>
+        </div>
+        <div class="mic-meter-track">
+          <div id="mic-meter-fill" class="mic-meter-fill"></div>
+          <div id="mic-meter-thresh" class="mic-meter-thresh"></div>
+        </div>
+        <div class="mic-test-lights">
+          <span id="mic-light-snare" class="mic-test-pill snare">🔵 SNARE 小鼓</span>
+          <span id="mic-light-kick" class="mic-test-pill kick">🔴 KICK 大鼓</span>
+        </div>
+      </div>
+
+      <!-- 3-Step Calibration Buttons -->
+      <div class="mic-steps-list">
+        <div class="mic-step-row">
+          <div class="mic-step-info">
+            <strong>步驟 1：測環境底噪</strong>
+            <small id="mic-step1-status">保持安靜 1 秒</small>
+          </div>
+          <button id="btn-mic-step1" class="accent-btn mic-step-btn" type="button">開始測底噪</button>
+        </div>
+
+        <div class="mic-step-row">
+          <div class="mic-step-info">
+            <strong>步驟 2：敲 3 下「KICK 大鼓」</strong>
+            <small id="mic-step2-status">例：拍木桌中央 / 拍大腿（低音悶響）</small>
+          </div>
+          <button id="btn-mic-step2" class="accent-btn mic-step-btn" type="button">錄製大鼓 (0/3)</button>
+        </div>
+
+        <div class="mic-step-row">
+          <div class="mic-step-info">
+            <strong>步驟 3：敲 3 下「SNARE 小鼓」</strong>
+            <small id="mic-step3-status">例：拍手 / 敲筆 / 敲桌邊（高音清脆）</small>
+          </div>
+          <button id="btn-mic-step3" class="accent-btn mic-step-btn" type="button">錄製小鼓 (0/3)</button>
+        </div>
+      </div>
+
+      <div class="setting-item" style="margin-bottom: 14px;">
+        <div class="offset-header">
+          <label for="input-mic-sens"><strong>收音靈敏度</strong> <small>SENSITIVITY</small></label>
+          <span id="mic-sens-val" class="offset-val">100%</span>
+        </div>
+        <input type="range" id="input-mic-sens" class="neon-slider" min="50" max="200" step="10" value="100" />
+      </div>
+
+      <div class="mic-modal-actions">
+        <button id="btn-mic-enable-close" class="rock-on-cta compact-cta" type="button">🎙️ 啟用收音模式並完成</button>
+        <button id="btn-mic-disable-close" class="secondary-btn" type="button">關閉收音（改回按鍵模式）</button>
+      </div>
     </div>
   </div>
 
@@ -378,6 +500,10 @@
       <div class="lb-modal-head">
         <h2>🏆 英雄榜 TOP 10</h2>
         <span id="modal-lb-badge" class="lb-mode-badge"></span>
+      </div>
+      <div id="lb-mode-tabs" class="lb-diff-tabs" role="tablist">
+        <button class="lb-mode-btn active" data-lb-mode="dual">雙鼓榜 (2-Drum)</button>
+        <button class="lb-mode-btn" data-lb-mode="single">單鼓榜 (1-Drum)</button>
       </div>
       <div id="lb-stage-tabs" class="lb-stage-tabs" role="tablist">
         <button class="lb-tab active" data-lb-stage="stage-1">Stage 1</button>

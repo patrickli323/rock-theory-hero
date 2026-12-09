@@ -31,6 +31,8 @@ export class GameEngine {
     this.metronomeEnabled = true;
     this.showCounting = true;
     this.audioOffsetMs = 0;
+    this.micMode = false;
+    this.singleDrumMode = false;
 
     this.state = 'idle'; // 'idle' | 'playing' | 'paused' | 'finished'
     this.isResuming = false;
@@ -65,7 +67,7 @@ export class GameEngine {
   /**
    * Start a stage with current practice settings.
    */
-  start(stage, { speed, metronomeEnabled, showCounting, audioOffsetMs = 0 }) {
+  start(stage, { speed, metronomeEnabled, showCounting, audioOffsetMs = 0, micMode = false, singleDrumMode = false }) {
     this.stop();
     const ctx = soundEngine.ensureContext();
 
@@ -74,6 +76,8 @@ export class GameEngine {
     this.metronomeEnabled = metronomeEnabled;
     this.showCounting = showCounting;
     this.audioOffsetMs = Number(audioOffsetMs) || 0;
+    this.micMode = Boolean(micMode);
+    this.singleDrumMode = Boolean(singleDrumMode);
 
     // Deep-clone notes so hitState resets cleanly
     this.notes = stage.notes.map((n) => ({ ...n, hitState: 'pending', timingOffsetMs: null }));
@@ -201,10 +205,11 @@ export class GameEngine {
   handleHit(voice) {
     if (this.state !== 'playing' || this.isResuming) return;
 
-    if (voice === 'don') soundEngine.playDon();
+    const effectiveVoice = this.singleDrumMode ? 'ka' : voice;
+    if (effectiveVoice === 'don') soundEngine.playDon();
     else soundEngine.playKa();
-    this.renderer.flashPad(voice);
-    if (this.onFramePulse) this.onFramePulse(voice);
+    this.renderer.flashPad(effectiveVoice);
+    if (this.onFramePulse) this.onFramePulse(effectiveVoice);
 
     const currentBeat = this._getCurrentBeat();
     const [beatsPerMeasure] = this.stage.timeSignature;
@@ -223,7 +228,8 @@ export class GameEngine {
       return;
     }
 
-    const missWindowBeats = MISS_MS / 1000 / this.secPerBeat;
+    const micBonusMs = this.micMode ? 25 : 0;
+    const missWindowBeats = (MISS_MS + micBonusMs) / 1000 / this.secPerBeat;
 
     // Find closest pending non-rest note within hit window
     let target = null;
@@ -257,8 +263,8 @@ export class GameEngine {
     const offsetMs = (currentBeat - target.beat) * this.secPerBeat * 1000;
     const absMs = Math.abs(offsetMs);
 
-    if (target.voice !== voice) {
-      // Wrong voice (Don vs Ka)
+    if (!this.singleDrumMode && target.voice !== voice) {
+      // Wrong voice (Don vs Ka) in 2-Drum Mode
       target.hitState = 'miss';
       this.missCount++;
       this.combo = 0;
@@ -273,7 +279,10 @@ export class GameEngine {
     if (offsetMs < -15) this.earlyCount++;
     else if (offsetMs > 15) this.lateCount++;
 
-    if (absMs <= PERFECT_MS) {
+    const perfectWindow = PERFECT_MS + micBonusMs;
+    const goodWindow = GOOD_MS + micBonusMs;
+
+    if (absMs <= perfectWindow) {
       target.hitState = 'perfect';
       target.timingOffsetMs = offsetMs;
       this.perfectCount++;
@@ -299,7 +308,7 @@ export class GameEngine {
       this.renderer.addJudgement('perfect', voice, offsetMs, this.starPowerActive, '');
       this.onTimingFeedback(offsetMs, this.starPowerActive ? '⚡ PERFECT 2X!' : 'PERFECT!');
       this.onMascotState('hit', this.combo, this.starPowerActive);
-    } else if (absMs <= GOOD_MS) {
+    } else if (absMs <= goodWindow) {
       target.hitState = 'good';
       target.timingOffsetMs = offsetMs;
       this.goodCount++;
@@ -465,6 +474,7 @@ export class GameEngine {
       combo: this.combo,
       isStarPower: this.starPowerActive,
       rollHits: this.rollHits,
+      singleDrumMode: this.singleDrumMode,
     });
 
     // Finish check (after Finale Drum Roll measure)
@@ -524,6 +534,7 @@ export class GameEngine {
       lateCount: this.lateCount,
       avgOffsetMs,
       speed: this.speed,
+      singleDrumMode: this.singleDrumMode,
       isFullCombo: this.missCount === 0 && totalHits > 0,
     });
   }

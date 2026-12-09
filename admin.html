@@ -339,11 +339,15 @@
       <div class="toolbar">
         <div class="toolbar-left">
           <select id="stage-filter" aria-label="篩選關卡">
-            <option value="all">全部關卡 (Stage 1–4)</option>
-            <option value="stage-1">Stage 1：基礎與休止符</option>
-            <option value="stage-2">Stage 2：附點與切分律動</option>
-            <option value="stage-3">Stage 3：3/4 三連音獨奏</option>
-            <option value="stage-4">Stage 4：6/8 複拍子聖歌</option>
+            <option value="all">全部關卡 (雙鼓 + 單鼓)</option>
+            <option value="stage-1">Stage 1（雙鼓）：基礎與休止符</option>
+            <option value="stage-2">Stage 2（雙鼓）：附點與切分律動</option>
+            <option value="stage-3">Stage 3（雙鼓）：3/4 三連音獨奏</option>
+            <option value="stage-4">Stage 4（雙鼓）：6/8 複拍子聖歌</option>
+            <option value="stage-1-1d">Stage 1（單鼓）：基礎與休止符</option>
+            <option value="stage-2-1d">Stage 2（單鼓）：附點與切分律動</option>
+            <option value="stage-3-1d">Stage 3（單鼓）：3/4 三連音獨奏</option>
+            <option value="stage-4-1d">Stage 4（單鼓）：6/8 複拍子聖歌</option>
           </select>
           <input id="search-input" type="search" placeholder="搜尋挑戰者名稱..." />
           <button id="btn-refresh" class="btn btn-ghost btn-sm" type="button">🔄 重新整理</button>
@@ -386,10 +390,14 @@
   <script>
     const TOKEN_KEY = 'rock_theory_hero_admin_token_v1';
     const STAGE_LABELS = {
-      'stage-1': 'Stage 1',
-      'stage-2': 'Stage 2',
-      'stage-3': 'Stage 3',
-      'stage-4': 'Stage 4',
+      'stage-1': 'Stage 1 (雙鼓)',
+      'stage-2': 'Stage 2 (雙鼓)',
+      'stage-3': 'Stage 3 (雙鼓)',
+      'stage-4': 'Stage 4 (雙鼓)',
+      'stage-1-1d': 'Stage 1 (單鼓)',
+      'stage-2-1d': 'Stage 2 (單鼓)',
+      'stage-3-1d': 'Stage 3 (單鼓)',
+      'stage-4-1d': 'Stage 4 (單鼓)',
     };
 
     const loginView = document.getElementById('login-view');

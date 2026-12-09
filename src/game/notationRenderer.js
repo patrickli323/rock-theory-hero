@@ -82,10 +82,10 @@ export class NotationRenderer {
    */
   addJudgement(judgement, voice, offsetMs, isStarPower = false, reason = '') {
     const hitX = this._getHitX();
-    const kaY = this.height * 0.34;
-    const donY = this.height * 0.70;
-    const midY = (kaY + donY) / 2;
-    const y = voice === 'ka' ? kaY : voice === 'don' ? donY : midY;
+    const kaY = this.singleMode ? this.height * 0.52 : this.height * 0.34;
+    const donY = this.singleMode ? this.height * 0.52 : this.height * 0.70;
+    const midY = this.singleMode ? this.height * 0.52 : (kaY + donY) / 2;
+    const y = this.singleMode ? midY : voice === 'ka' ? kaY : voice === 'don' ? donY : midY;
 
     if (typeof offsetMs === 'number') {
       this.lastOffsetMs = offsetMs;
@@ -136,7 +136,7 @@ export class NotationRenderer {
     this.judgePopups = [
       {
         x: hitX,
-        y: midY - 4,
+        y: this.singleMode ? midY - 38 : midY - 4,
         label,
         sub,
         color,
@@ -203,15 +203,17 @@ export class NotationRenderer {
     showCounting,
     combo = 0,
     isStarPower = false,
+    singleDrumMode = false,
   }) {
+    this.singleMode = Boolean(singleDrumMode);
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
     const hitX = this._getHitX();
     const pxPerBeat = this._getPxPerBeat(timeSignature);
-    const kaY = h * 0.34;
-    const donY = h * 0.70;
-    const midY = (kaY + donY) / 2;
+    const kaY = this.singleMode ? h * 0.52 : h * 0.34;
+    const donY = this.singleMode ? h * 0.52 : h * 0.70;
+    const midY = this.singleMode ? h * 0.52 : (kaY + donY) / 2;
     this.frameTick++;
 
     this.donFlash = Math.max(0, this.donFlash - 0.08);
@@ -360,16 +362,18 @@ export class NotationRenderer {
       ctx.restore();
     }
 
-    // 3. Glowing Horizontal Neon Strings
-    this._drawNeonString(ctx, w, kaY, '#35e8ff', this.kaFlash);
-    this._drawNeonString(ctx, w, donY, '#ff3868', this.donFlash);
-
-    // 4. Left Neon Pill Labels ("SNARE" / "KICK")
-    this._drawLanePill(ctx, 10, kaY, 'SNARE', '#35e8ff', this.kaFlash);
-    this._drawLanePill(ctx, 10, donY, 'KICK', '#ff3868', this.donFlash);
-
-    // 5. Glowing Hit Receptors
-    this._drawHitZone(ctx, hitX, kaY, donY, isStarPower);
+    // 3. Glowing Horizontal Neon Strings & Left Pill Labels
+    if (this.singleMode) {
+      this._drawNeonString(ctx, w, midY, '#ffd84d', Math.max(this.kaFlash, this.donFlash));
+      this._drawLanePill(ctx, 10, midY, 'RHYTHM', '#ffd84d', Math.max(this.kaFlash, this.donFlash));
+      this._drawHitZoneSingle(ctx, hitX, midY, isStarPower);
+    } else {
+      this._drawNeonString(ctx, w, kaY, '#35e8ff', this.kaFlash);
+      this._drawNeonString(ctx, w, donY, '#ff3868', this.donFlash);
+      this._drawLanePill(ctx, 10, kaY, 'SNARE', '#35e8ff', this.kaFlash);
+      this._drawLanePill(ctx, 10, donY, 'KICK', '#ff3868', this.donFlash);
+      this._drawHitZone(ctx, hitX, kaY, donY, isStarPower);
+    }
 
     // 6. Visible Notes & Sustain Guides
     const visibleNotes = notes.filter(
@@ -399,13 +403,20 @@ export class NotationRenderer {
         continue;
       }
 
-      const y = n.voice === 'ka' ? kaY : donY;
+      const y = this.singleMode ? midY : n.voice === 'ka' ? kaY : donY;
       const stemTopY = y - 30;
+      const drawVoice = this.singleMode ? 'single' : n.voice;
       stemTopMap.set(n.id, { x, y, stemTopY, note: n });
 
       const isHit = n.hitState === 'perfect' || n.hitState === 'good';
       const isMiss = n.hitState === 'miss';
-      const neonColor = isStarPower ? '#35e8ff' : n.voice === 'ka' ? '#35e8ff' : '#ff3868';
+      const neonColor = isStarPower
+        ? '#35e8ff'
+        : this.singleMode
+        ? '#ffd84d'
+        : n.voice === 'ka'
+        ? '#35e8ff'
+        : '#ff3868';
 
       // Sustain Guide tail bar for dotted_quarter, dotted_eighth, and quarter notes
       if (
@@ -463,7 +474,7 @@ export class NotationRenderer {
       ctx.restore();
 
       // Translucent Neon Notehead
-      this._drawNeonNotehead(ctx, x, y, n.voice, n.hitState, isStarPower);
+      this._drawNeonNotehead(ctx, x, y, drawVoice, n.hitState, isStarPower);
 
       // Augmentation Dot
       if (n.subdiv === 'dotted_quarter' || n.subdiv === 'dotted_eighth') {
@@ -616,6 +627,32 @@ export class NotationRenderer {
     ctx.restore();
   }
 
+  _drawHitZoneSingle(ctx, hitX, y, isStarPower) {
+    const flash = Math.max(this.kaFlash, this.donFlash);
+    const color = isStarPower ? '#35e8ff' : '#ffd84d';
+    const r = 20 + flash * 3.5;
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14 + flash * 16;
+
+    ctx.beginPath();
+    ctx.arc(hitX, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = flash > 0.1 ? color : 'rgba(10, 16, 36, 0.72)';
+    ctx.globalAlpha = flash > 0.1 ? 0.55 : 0.85;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = flash > 0.1 ? '#ffffff' : color;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(hitX, y, r - 6, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   _drawHitZone(ctx, hitX, kaY, donY, isStarPower) {
     [
       { y: kaY, flash: this.kaFlash, color: '#35e8ff' },
@@ -703,7 +740,13 @@ export class NotationRenderer {
 
     const isHit = hitState === 'perfect' || hitState === 'good';
     const isMiss = hitState === 'miss';
-    const color = isStarPower ? '#35e8ff' : voice === 'ka' ? '#35e8ff' : '#ff3868';
+    const color = isStarPower
+      ? '#35e8ff'
+      : voice === 'single'
+      ? '#ffd84d'
+      : voice === 'ka'
+      ? '#35e8ff'
+      : '#ff3868';
 
     if (!isHit && !isMiss) {
       ctx.shadowColor = color;
@@ -720,7 +763,7 @@ export class NotationRenderer {
       const grad = ctx.createRadialGradient(-2, -2, 1, 0, 0, 12);
       grad.addColorStop(0, '#ffffff');
       grad.addColorStop(0.45, color);
-      grad.addColorStop(1, voice === 'ka' ? '#0284c7' : '#be123c');
+      grad.addColorStop(1, voice === 'single' ? '#d97706' : voice === 'ka' ? '#0284c7' : '#be123c');
       ctx.fillStyle = grad;
     }
     ctx.fill();

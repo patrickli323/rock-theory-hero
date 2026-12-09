@@ -507,7 +507,7 @@ body.star-power-active .beam {
   justify-content: flex-end;
 }
 
-.speed-pill {
+.speed-pill, .drum-mode-pill {
   background: rgba(9, 15, 32, 0.82);
   border: 1.5px solid rgba(148, 163, 184, 0.4);
   color: #e2e8f0;
@@ -519,7 +519,7 @@ body.star-power-active .beam {
   transition: all 0.14s ease;
 }
 
-.speed-pill.active {
+.speed-pill.active, .drum-mode-pill.active {
   background: linear-gradient(180deg, #ffe97a, #f59e0b);
   border-color: #fff6b8;
   color: #1e1300;
@@ -1089,6 +1089,29 @@ body.star-power-active .neon-track-frame {
   align-items: center;
   justify-content: center;
   pointer-events: none;
+}
+
+/* Single Wide Golden-Cyan Rhythm Pad (Option B — 1-Drum Pure Rhythm Mode) */
+.pad-single-wrap {
+  display: flex;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.single-pad {
+  width: 100%;
+  height: 112px;
+  background: linear-gradient(135deg, rgba(16, 86, 128, 0.85) 0%, rgba(122, 82, 14, 0.88) 55%, rgba(16, 86, 128, 0.85) 100%);
+  border: 2.5px solid var(--gold);
+  box-shadow:
+    inset 0 0 24px rgba(255, 216, 77, 0.35),
+    0 5px 0 #4a2e00,
+    0 0 22px rgba(255, 216, 77, 0.4),
+    0 0 18px rgba(53, 232, 255, 0.25);
+}
+
+.single-pad.pressed {
+  box-shadow: inset 0 0 34px #ffffff, 0 0 32px var(--gold), 0 0 42px var(--cyan);
 }
 
 .snare-pad {
@@ -1714,7 +1737,7 @@ body.star-power-active .neon-track-frame {
   margin-bottom: 10px;
 }
 
-.lb-diff-btn {
+.lb-diff-btn, .lb-mode-btn {
   border: 1px solid #334155;
   background: rgba(9, 15, 32, 0.85);
   color: var(--muted);
@@ -1725,7 +1748,7 @@ body.star-power-active .neon-track-frame {
   cursor: pointer;
 }
 
-.lb-diff-btn.active {
+.lb-diff-btn.active, .lb-mode-btn.active {
   background: rgba(53, 232, 255, 0.22);
   border-color: var(--cyan);
   color: #ffffff;
@@ -1806,6 +1829,216 @@ body.star-power-active .neon-track-frame {
 
 .setting-item.swap-row {
   padding: 12px 13px;
+}
+
+/* Acoustic Mic Mode & Calibration Wizard Styles */
+.mic-pill-btn {
+  border-color: rgba(53, 232, 255, 0.55) !important;
+  color: #cffafe !important;
+}
+
+.mic-pill-btn.mic-on {
+  background: rgba(53, 232, 255, 0.25) !important;
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 12px rgba(53, 232, 255, 0.55);
+}
+
+.mic-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-cal-btn {
+  border: 1px solid var(--cyan);
+  background: rgba(53, 232, 255, 0.16);
+  color: #e0f7ff;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.game-mic-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(10, 22, 44, 0.88);
+  border: 1.5px solid rgba(53, 232, 255, 0.55);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.mic-live-dot {
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.mic-live-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: #060b16;
+  overflow: hidden;
+  border: 1px solid #334155;
+}
+
+.mic-live-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #35e8ff, #ffd84d, #ff3868);
+  transition: width 0.04s linear;
+}
+
+.mic-detected-tag {
+  min-width: 78px;
+  text-align: right;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.mic-cal-card {
+  max-width: 440px;
+  text-align: left;
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+
+.mic-headphone-tip {
+  background: rgba(255, 216, 77, 0.12);
+  border: 1px solid rgba(255, 216, 77, 0.45);
+  color: #fef08a;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.mic-error-box {
+  background: rgba(255, 56, 104, 0.16);
+  border: 1px solid rgba(255, 56, 104, 0.65);
+  color: #fecdd3;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  margin-bottom: 10px;
+}
+
+.mic-meter-panel {
+  background: rgba(7, 11, 24, 0.9);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.mic-meter-track {
+  position: relative;
+  height: 14px;
+  background: #04070f;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  overflow: hidden;
+  margin: 6px 0 10px;
+}
+
+.mic-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #35e8ff 0%, #ffd84d 65%, #ff3868 100%);
+  transition: width 0.04s linear;
+}
+
+.mic-meter-thresh {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20%;
+  width: 3px;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff;
+}
+
+.mic-test-lights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mic-test-pill {
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  border: 1.5px solid #334155;
+  background: rgba(15, 23, 42, 0.8);
+  color: #94a3b8;
+  transition: all 0.08s ease;
+}
+
+.mic-test-pill.snare.lit {
+  background: rgba(53, 232, 255, 0.35);
+  border-color: var(--cyan);
+  color: #ffffff;
+  box-shadow: 0 0 18px var(--cyan);
+  transform: scale(1.03);
+}
+
+.mic-test-pill.kick.lit {
+  background: rgba(255, 56, 104, 0.35);
+  border-color: var(--crimson);
+  color: #ffffff;
+  box-shadow: 0 0 18px var(--crimson);
+  transform: scale(1.03);
+}
+
+.mic-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mic-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(7, 11, 24, 0.85);
+  border: 1px solid #334155;
+  border-radius: 11px;
+  padding: 9px 10px;
+}
+
+.mic-step-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.mic-step-info strong { font-size: 0.8rem; color: #f8fafc; }
+.mic-step-info small { font-size: 0.68rem; color: var(--muted); }
+
+.mic-step-btn {
+  width: auto !important;
+  padding: 7px 11px !important;
+  font-size: 0.76rem !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mic-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* =========================================================
