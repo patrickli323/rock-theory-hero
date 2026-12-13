@@ -10,13 +10,13 @@ const VALID_STAGES = new Set([
 ]);
 const VALID_RANKS = new Set(["S", "A", "B", "C"]);
 const STAGE_NOTE_COUNTS: Record<string, number> = {
-  "stage-1": 85,
-  "stage-2": 73,
-  "stage-3": 66,
+  "stage-1": 75,
+  "stage-2": 127,
+  "stage-3": 170,
   "stage-4": 76,
-  "stage-1-1d": 85,
-  "stage-2-1d": 73,
-  "stage-3-1d": 66,
+  "stage-1-1d": 75,
+  "stage-2-1d": 127,
+  "stage-3-1d": 170,
   "stage-4-1d": 76,
 };
 

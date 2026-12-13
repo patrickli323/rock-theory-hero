@@ -2,6 +2,7 @@ import { STAGES } from './charts/stages.js';
 import { progressStore } from './storage/progressStore.js';
 import { leaderboardClient } from './storage/leaderboardClient.js';
 import { soundEngine } from './audio/soundEngine.js';
+import { trackPlayer } from './audio/trackPlayer.js';
 import { micDetector } from './audio/micDetector.js';
 import { NotationRenderer } from './game/notationRenderer.js';
 import { GameEngine } from './game/gameEngine.js';
@@ -257,6 +258,7 @@ function formatOffsetLabel(ms) {
 
 function initSettingsControls() {
   soundEngine.setBgmVolume(settings.bgmVolume / 100);
+  trackPlayer.setVolume(settings.bgmVolume / 100);
   soundEngine.setDrumVolume(settings.drumVolume / 100);
   applyPadLayout();
 
@@ -268,6 +270,7 @@ function initSettingsControls() {
       settings.bgmVolume = val;
       bgmVolVal.textContent = `${val}%`;
       soundEngine.setBgmVolume(val / 100);
+      trackPlayer.setVolume(val / 100);
       savePrefs();
     });
   }
@@ -305,9 +308,21 @@ function initSettingsControls() {
   }
 }
 
+async function startMenuMusic() {
+  const usedMp3 = await trackPlayer.startMenuTrack('assets/music/stage-2.mp3');
+  if (!usedMp3 && menuScreen.classList.contains('active')) {
+    soundEngine.startMenuBgm();
+  }
+}
+
+function stopMenuMusic() {
+  trackPlayer.stopMenuTrack();
+  soundEngine.stopMenuBgm();
+}
+
 function showScreen(target) {
   if (target === splashScreen) {
-    soundEngine.stopMenuBgm();
+    stopMenuMusic();
     splashScreen.classList.add('active');
     appShell.classList.add('hidden');
     appShell.classList.remove('wide-game-mode');
@@ -322,9 +337,9 @@ function showScreen(target) {
   [menuScreen, gameScreen, resultScreen].forEach((s) => s.classList.remove('active'));
   target.classList.add('active');
   if (target === menuScreen) {
-    soundEngine.startMenuBgm();
+    startMenuMusic();
   } else {
-    soundEngine.stopMenuBgm();
+    stopMenuMusic();
   }
   if (target !== gameScreen) {
     document.body.classList.remove('star-power-active');
@@ -1024,7 +1039,7 @@ function initMicModeControls() {
     settingsModal.classList.add('hidden');
     micCalModal.classList.remove('hidden');
     micErrorBox.classList.add('hidden');
-    soundEngine.stopMenuBgm();
+    stopMenuMusic();
 
     const res = await micDetector.start();
     if (!res.ok) {
@@ -1099,7 +1114,7 @@ function initMicModeControls() {
     settings.micMode = true;
     updateMicModeUI();
     micCalModal.classList.add('hidden');
-    if (menuScreen.classList.contains('active')) soundEngine.startMenuBgm();
+    if (menuScreen.classList.contains('active')) startMenuMusic();
   });
 
   document.getElementById('btn-mic-disable-close')?.addEventListener('click', () => {
@@ -1108,7 +1123,7 @@ function initMicModeControls() {
     settings.micMode = false;
     updateMicModeUI();
     micCalModal.classList.add('hidden');
-    if (menuScreen.classList.contains('active')) soundEngine.startMenuBgm();
+    if (menuScreen.classList.contains('active')) startMenuMusic();
   });
 
   updateMicModeUI();

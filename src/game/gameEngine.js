@@ -1,4 +1,5 @@
 import { soundEngine } from '../audio/soundEngine.js';
+import { trackPlayer } from '../audio/trackPlayer.js';
 
 const PERFECT_MS = 55;
 const GOOD_MS = 115;
@@ -33,6 +34,7 @@ export class GameEngine {
     this.audioOffsetMs = 0;
     this.micMode = false;
     this.singleDrumMode = false;
+    this.useMp3Track = false;
 
     this.state = 'idle'; // 'idle' | 'playing' | 'paused' | 'finished'
     this.isResuming = false;
@@ -67,7 +69,7 @@ export class GameEngine {
   /**
    * Start a stage with current practice settings.
    */
-  start(stage, { speed, metronomeEnabled, showCounting, audioOffsetMs = 0, micMode = false, singleDrumMode = false }) {
+  async start(stage, { speed, metronomeEnabled, showCounting, audioOffsetMs = 0, micMode = false, singleDrumMode = false }) {
     this.stop();
     const ctx = soundEngine.ensureContext();
 
@@ -78,6 +80,15 @@ export class GameEngine {
     this.audioOffsetMs = Number(audioOffsetMs) || 0;
     this.micMode = Boolean(micMode);
     this.singleDrumMode = Boolean(singleDrumMode);
+
+    // Check if real MP3 track exists in assets/music/ (falls back silently to Web Audio synth)
+    this.useMp3Track = stage.audioTrack?.src
+      ? await trackPlayer.prepareStageTrack(stage.audioTrack.src, {
+          playbackRate: speed,
+          firstBeatSec: stage.audioTrack.firstBeatSec || 0,
+          gain: stage.audioTrack.gain ?? 1.0,
+        })
+      : false;
 
     // Deep-clone notes so hitState resets cleanly
     this.notes = stage.notes.map((n) => ({ ...n, hitState: 'pending', timingOffsetMs: null }));
@@ -128,6 +139,7 @@ export class GameEngine {
     }
     this.pausedBeat = this._getCurrentBeat();
     this.state = 'paused';
+    trackPlayer.pauseStageTrack();
     this._clearTimers();
   }
 
@@ -161,6 +173,7 @@ export class GameEngine {
         if (this.scheduledBackingIdx === -1) this.scheduledBackingIdx = this.stage.backing.length;
 
         this.state = 'playing';
+        trackPlayer.resumeStageTrack();
         this.schedulerId = window.setInterval(() => this._scheduleAudio(), 25);
         this._loop();
       }, 1500)
@@ -170,6 +183,8 @@ export class GameEngine {
   stop() {
     this.state = 'idle';
     this.isResuming = false;
+    this.useMp3Track = false;
+    trackPlayer.stopStageTrack();
     this._clearTimers();
     this._clearResumeTimers();
     this.onCountIn(null);
@@ -194,6 +209,14 @@ export class GameEngine {
   }
 
   _getCurrentBeat() {
+    // When real MP3 is playing past Beat 0, lock directly to audio.currentTime for zero drift
+    if (this.useMp3Track && trackPlayer.stageActive && this.stage) {
+      const elapsedSec = trackPlayer.getStageElapsedSec();
+      if (elapsedSec !== null) {
+        const baseSecPerBeat = 60 / this.stage.bpm;
+        return (elapsedSec - (this.audioOffsetMs / 1000) * this.speed) / baseSecPerBeat;
+      }
+    }
     // Positive audioOffsetMs = audio delayed (e.g. Bluetooth), so player reacts later
     return (soundEngine.currentTime - this.audioOffsetMs / 1000 - this.songStartTime) / this.secPerBeat;
   }
@@ -214,6 +237,11 @@ export class GameEngine {
     const currentBeat = this._getCurrentBeat();
     const [beatsPerMeasure] = this.stage.timeSignature;
     const totalBeats = this.stage.totalMeasures * beatsPerMeasure;
+
+    // Trigger prepared MP3 right as Beat 0 arrives after count-in
+    if (this.useMp3Track && !trackPlayer.stageActive && currentBeat >= 0) {
+      trackPlayer.playStageTrack();
+    }
 
     // Finale Drum Roll Zone: free rapid alternating hits with crescendo bonus!
     if (currentBeat >= totalBeats - 0.15 && currentBeat <= totalBeats + beatsPerMeasure + 0.15) {
@@ -383,7 +411,8 @@ export class GameEngine {
       this.scheduledMetronomeBeat++;
     }
 
-    // 2. Schedule backing track (including dynamic starOnly notes during Star Power)
+    // 2. Schedule synth backing track ONLY when no real MP3 track is loaded
+    if (this.useMp3Track) return;
     while (this.scheduledBackingIdx < this.stage.backing.length) {
       const bNote = this.stage.backing[this.scheduledBackingIdx];
       const noteTime = this.songStartTime + bNote.beat * this.secPerBeat;
@@ -411,6 +440,11 @@ export class GameEngine {
     const currentBeat = this._getCurrentBeat();
     const [beatsPerMeasure] = this.stage.timeSignature;
     const totalBeats = this.stage.totalMeasures * beatsPerMeasure;
+
+    // Trigger prepared MP3 right as Beat 0 arrives after count-in
+    if (this.useMp3Track && !trackPlayer.stageActive && currentBeat >= 0) {
+      trackPlayer.playStageTrack();
+    }
 
     // Timed Star Power smooth drain (~10 beats)
     const deltaBeats = Math.max(0, currentBeat - this.lastLoopBeat);
@@ -456,12 +490,15 @@ export class GameEngine {
       this.onHudUpdate(this._getHudSnapshot(currentBeat));
     }
 
-    // Finale Drum Roll Climax Crash + Crowd Roar
+    // Finale Drum Roll Climax Crash + Crowd Roar + Smooth MP3 Fade-Out
     const rollEndBeat = totalBeats + beatsPerMeasure;
     if (!this.finaleClimaxPlayed && currentBeat >= rollEndBeat) {
       this.finaleClimaxPlayed = true;
       soundEngine.playCrash(undefined, 1.25);
       soundEngine.playCrowdCheer(1.3);
+      if (this.useMp3Track) {
+        trackPlayer.fadeOutStageTrack(850);
+      }
     }
 
     // Render canvas

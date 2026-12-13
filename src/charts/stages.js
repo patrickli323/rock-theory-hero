@@ -534,34 +534,35 @@ const stage4StarHarmony = [
 export const STAGES = [
   {
     id: 'stage-1',
+    audioTrack: { src: 'assets/music/stage-1.mp3', firstBeatSec: 0.022, gain: 1.0 },
     number: 1,
-    title: '車庫熱身：基礎與休止符',
-    theoryFocus: '四分、八分、十六分音符與休止符（4/4 拍）',
-    theoryTip: '遇到「休止符」時要忍住不敲擊，心裡默數拍子，讓節奏呼吸！',
+    title: '抒情搖滾：基礎節拍與休止符',
+    theoryFocus: '四分音符、八分音符與休止符（4/4 拍經典搖滾律動）',
+    theoryTip: '穩住 4/4 拍的「1-2-3-4」大鼓與小鼓交替，遇到休止符時心裡默數拍子忍住不打！',
     timeSignature: [4, 4],
-    bpm: 98,
+    bpm: 90,
     totalMeasures: 16,
     notes: buildChart(4, 4, [
-      // Intro (M0-M1): Steady rock pulse
+      // Intro (M0-M1): Steady arena rock ballad warm-up
       [Q('don'), Q('ka'), Q('don'), Q('ka')],
+      [Q('don'), Q('ka'), Q('don'), R_Q()],
+      // Theme A (M2-M7): Classic rock kick-snare groove + 8th pairs & rests
+      [Q('don'), Q('ka'), E('don'), E('don'), Q('ka')],
+      [Q('don'), Q('ka'), Q('don'), R_Q()],
+      [Q('don'), E('ka'), E('ka'), Q('don'), Q('ka')],
+      [Q('don'), Q('ka'), R_Q(), Q('ka')],
+      [E('don'), E('don'), Q('ka'), E('don'), E('don'), Q('ka')],
       [Q('don'), E('ka'), E('ka'), Q('don'), R_Q()],
-      // Verse (M2-M7): Quarters, 8th pairs, rests & first 16th bursts
-      [Q('don'), Q('don'), Q('ka'), Q('don')],
-      [Q('don'), E('ka'), E('ka'), Q('don'), R_Q()],
-      [E('don'), E('don'), Q('ka'), E('don'), E('ka'), Q('don')],
-      [Q('don'), R_Q(), E('ka'), E('ka'), Q('don')],
-      [Q('don'), S('ka'), S('ka'), S('ka'), S('ka'), Q('don'), R_Q()],
-      [E('don'), E('ka'), Q('don'), R_E(), E('ka'), Q('don')],
-      // Pre-Chorus (M8-M9): Building energy into Chorus
-      [E('don'), E('don'), E('ka'), E('ka'), Q('don'), Q('ka')],
-      [Q('don'), S('don'), S('don'), S('ka'), S('ka'), E('ka'), E('ka'), Q('don')],
-      // Chorus (M10-M15): Energetic J-Rock groove & finale
+      // Theme B (M8-M11): Soaring lead guitar response with groove fills
+      [Q('don'), Q('ka'), E('don'), E('ka'), Q('ka')],
+      [E('don'), E('don'), Q('ka'), Q('don'), R_Q()],
+      [Q('don'), E('ka'), E('ka'), E('don'), E('don'), Q('ka')],
+      [Q('don'), R_E(), E('ka'), Q('don'), Q('ka')],
+      // Anthem Climax (M12-M15): Full ballad drums building into the guitar solo finale
       [E('don'), E('don'), Q('ka'), E('don'), E('ka'), Q('ka')],
-      [Q('don'), R_E(), E('ka'), E('don'), E('ka'), Q('don')],
-      [E('don'), E('ka'), S('don'), S('don'), S('ka'), S('ka'), Q('don'), Q('ka')],
-      [Q('don'), E('ka'), E('ka'), R_Q(), Q('don')],
-      [S('don'), S('don'), S('don'), S('don'), E('ka'), E('ka'), E('don'), E('ka'), Q('ka')],
-      [Q('don'), R_Q(), Q('don'), R_Q()],
+      [Q('don'), E('ka'), E('ka'), R_Q(), E('don'), E('ka')],
+      [E('don'), E('don'), E('ka'), E('ka'), E('don'), E('don'), Q('ka')],
+      [Q('don'), Q('ka'), E('don'), E('ka'), Q('don')],
     ]),
     backing: buildArrangement({
       beatsPerMeasure: 4,
@@ -574,34 +575,43 @@ export const STAGES = [
 
   {
     id: 'stage-2',
+    audioTrack: { src: 'assets/music/stage-2.mp3', firstBeatSec: 0.05, gain: 1.32 },
     number: 2,
-    title: '霓虹切分：附點與反拍律動',
-    theoryFocus: '附點四分音符（1.5 拍）與切分音型（4/4 拍）',
-    theoryTip: '附點會讓音符延長一半時值！切分音（八分＋四分＋八分）要把重心放在反拍上。',
+    title: '放克藍調：附點、切分與十六分',
+    theoryFocus: '附點四分音符（1.5 拍）、切分音與十六分放克律動（4/4 拍）',
+    theoryTip: '附點會把音符拉長一半時值！感受這首放克搖滾的「反拍彈跳感」，留意 0:36 轉重吉他高潮！',
     timeSignature: [4, 4],
-    bpm: 102,
-    totalMeasures: 16,
+    bpm: 120,
+    totalMeasures: 24,
     notes: buildChart(4, 4, [
-      // Intro (M0-M1): Classic dotted-quarter groove
-      [DQ('don'), E('ka'), Q('don'), Q('ka')],
+      // Funk Intro (M0-M1, 0:00-0:04): Punchy opening drum groove
+      [Q('don'), Q('ka'), Q('don'), Q('ka')],
       [DQ('don'), E('ka'), Q('don'), R_Q()],
-      // Verse (M2-M7): Syncopation & dotted rhythms
+      // Funk Groove Verse (M2-M9, 0:04-0:20): Dotted-quarter bounce & pocket 16ths
       [DQ('don'), E('ka'), Q('don'), Q('ka')],
+      [Q('don'), Q('ka'), E('don'), E('ka'), R_Q()],
+      [DQ('don'), E('ka'), E('don'), E('don'), Q('ka')],
       [E('don'), Q('ka'), E('don'), Q('don'), R_Q()],
+      [Q('don'), E('ka'), S('ka'), S('ka'), Q('don'), Q('ka')],
+      [DQ('don'), E('ka'), Q('don'), E('ka'), E('ka')],
+      [E('don'), Q('ka'), E('don'), E('don'), E('ka'), Q('ka')],
+      [Q('don'), S('ka'), S('ka'), E('ka'), Q('don'), R_Q()],
+      // Blues Guitar Lead Solo (M10-M17, 0:20-0:36): Syncopation & dotted-8th swagger
       [DQ('don'), E('ka'), DQ('don'), E('ka')],
       [E('don'), Q('ka'), E('ka'), Q('don'), R_Q()],
-      [DE('don'), S('ka'), Q('don'), DE('don'), S('ka'), Q('don')],
-      [R_Q(), E('ka'), Q('don'), E('ka'), Q('don')],
-      // Pre-Chorus (M8-M9): Driving syncopated build
-      [DQ('don'), E('ka'), E('don'), Q('ka'), E('don')],
-      [DQ('don'), E('ka'), S('don'), S('don'), S('ka'), S('ka'), Q('ka')],
-      // Chorus (M10-M15): Neon Synth-Rock syncopation climax
-      [DQ('don'), E('ka'), E('don'), E('ka'), Q('ka')],
+      [DE('don'), S('ka'), Q('don'), DE('don'), S('ka'), Q('ka')],
+      [Q('don'), R_E(), E('ka'), E('don'), E('ka'), Q('don')],
+      [DQ('don'), E('ka'), S('don'), S('don'), E('ka'), Q('ka')],
       [E('don'), Q('ka'), E('don'), DQ('don'), E('ka')],
-      [DQ('don'), E('ka'), DQ('ka'), E('don')],
-      [E('don'), Q('ka'), E('ka'), E('don'), Q('don'), E('ka')],
-      [DE('don'), S('ka'), E('don'), E('ka'), DQ('don'), E('ka')],
-      [Q('don'), R_Q(), Q('don'), R_Q()],
+      [DE('don'), S('ka'), E('don'), E('ka'), Q('don'), Q('ka')],
+      [Q('don'), S('ka'), S('ka'), S('ka'), S('ka'), E('don'), E('ka'), Q('ka')],
+      // Heavy Crunchy Rock Riff Climax (M18-M23, 0:36-0:48): Driving rock transition!
+      [E('don'), E('don'), Q('ka'), DQ('don'), E('ka')],
+      [E('don'), E('don'), Q('ka'), S('ka'), S('ka'), E('ka'), Q('don')],
+      [DQ('don'), E('ka'), E('don'), E('don'), Q('ka')],
+      [E('don'), Q('ka'), E('don'), S('don'), S('don'), S('ka'), S('ka'), Q('ka')],
+      [E('don'), E('don'), E('ka'), E('ka'), DE('don'), S('ka'), Q('ka')],
+      [Q('don'), E('ka'), E('ka'), Q('don'), Q('ka')],
     ]),
     backing: buildArrangement({
       beatsPerMeasure: 4,
@@ -614,81 +624,49 @@ export const STAGES = [
 
   {
     id: 'stage-3',
+    audioTrack: { src: 'assets/music/stage-3.mp3', firstBeatSec: 0.12, gain: 0.85 },
     number: 3,
-    title: '抒情搖滾：3/4 三連音獨奏',
-    theoryFocus: '3/4 拍圓舞曲與「一拍三等分」的三連音',
-    theoryTip: '三連音（標示 3）要均勻地把 1 拍分成 3 下，心裡可以默唸「Tri-p-let」或「1-2-3」！',
-    timeSignature: [3, 4],
-    bpm: 104,
-    totalMeasures: 16,
-    notes: buildChart(3, 4, [
-      // Intro (M0-M1): Gentle 3/4 waltz pulse
-      [Q('don'), Q('ka'), Q('ka')],
-      [DQ('don'), E('ka'), Q('don')],
-      // Verse (M2-M7): Waltz + introducing triplets
-      [Q('don'), Q('ka'), Q('ka')],
-      [Q('don'), E('ka'), E('ka'), Q('don')],
-      [Q('don'), T('ka', 't1'), T('ka', 't1'), T('ka', 't1'), Q('don')],
-      [DQ('don'), E('ka'), R_Q()],
-      [Q('don'), E('ka'), E('ka'), Q('ka')],
-      [T('don', 't1'), T('don', 't1'), T('don', 't1'), Q('ka'), R_Q()],
-      // Pre-Chorus (M8-M9): Contrasting straight 8ths vs triplets
-      [E('don'), E('don'), T('ka', 't2'), T('ka', 't2'), T('ka', 't2'), Q('don')],
-      [T('don', 't1'), T('don', 't1'), T('don', 't1'), T('ka', 't2'), T('ka', 't2'), T('ka', 't2'), Q('ka')],
-      // Chorus (M10-M15): Soaring 3/4 Rock Ballad with expressive triplets
-      [DQ('don'), E('ka'), Q('ka')],
-      [Q('don'), T('ka', 't1'), T('ka', 't1'), T('ka', 't1'), Q('don')],
-      [E('don'), E('ka'), T('don', 't2'), T('ka', 't2'), T('don', 't2'), Q('ka')],
-      [DQ('don'), E('ka'), Q('don')],
-      [T('don', 't1'), T('don', 't1'), T('don', 't1'), T('ka', 't2'), T('ka', 't2'), T('ka', 't2'), Q('don')],
-      [Q('don'), R_Q(), R_Q()],
+    title: '重搖滾壓軸：十六分連打與三連音',
+    theoryFocus: '十六分音符高速連打與「一拍三等分」三連音（4/4 拍硬搖滾）',
+    theoryTip: '三連音（標示 3）要把 1 拍均勻分成 3 下（默唸 Tri-p-let），十六分連打則要雙手交替保持穩定！',
+    timeSignature: [4, 4],
+    bpm: 125,
+    totalMeasures: 24,
+    notes: buildChart(4, 4, [
+      // Power-Chord Riff A (M0-M7, 0:00-0:15): Iconic 2-bar heavy rock riff
+      [Q('don'), Q('ka'), E('don'), E('don'), Q('ka')],
+      [E('don'), E('don'), Q('ka'), Q('don'), R_Q()],
+      [Q('don'), Q('ka'), E('don'), E('don'), Q('ka')],
+      [Q('don'), S('ka'), S('ka'), S('ka'), S('ka'), Q('don'), R_Q()],
+      [E('don'), E('don'), Q('ka'), E('don'), E('ka'), Q('ka')],
+      [Q('don'), E('ka'), E('ka'), S('don'), S('don'), E('ka'), Q('don')],
+      [E('don'), E('don'), Q('ka'), S('don'), S('don'), S('ka'), S('ka'), Q('ka')],
+      [Q('don'), S('ka'), S('ka'), E('ka'), E('don'), E('ka'), Q('don')],
+      // High-Energy Chorus B (M8-M15, 0:15-0:31): Introducing Triplets + Heavy Grooves!
+      [Q('don'), T('ka', 't1'), T('ka', 't1'), T('ka', 't1'), Q('don'), Q('ka')],
+      [E('don'), E('don'), Q('ka'), T('ka', 't2'), T('ka', 't2'), T('ka', 't2'), Q('don')],
+      [Q('don'), S('ka'), S('ka'), S('ka'), S('ka'), Q('don'), Q('ka')],
+      [T('don', 't1'), T('don', 't1'), T('don', 't1'), Q('ka'), Q('don'), R_Q()],
+      [E('don'), E('don'), T('ka', 't1'), T('ka', 't1'), T('ka', 't1'), E('don'), E('don'), Q('ka')],
+      [S('don'), S('don'), E('ka'), Q('don'), S('ka'), S('ka'), S('ka'), S('ka'), Q('ka')],
+      [Q('don'), T('ka', 't1'), T('ka', 't1'), T('ka', 't1'), T('don', 't2'), T('don', 't2'), T('don', 't2'), Q('ka')],
+      [E('don'), E('ka'), E('don'), E('ka'), Q('don'), R_Q()],
+      // Arena Boss Climax C (M16-M23, 0:31-0:46): Full Guitar Hero 16th & Triplet Barrage!
+      [E('don'), E('don'), Q('ka'), S('don'), S('don'), S('ka'), S('ka'), Q('ka')],
+      [S('don'), S('don'), S('don'), S('don'), Q('ka'), E('don'), E('don'), Q('ka')],
+      [DQ('don'), E('ka'), T('ka', 't1'), T('ka', 't1'), T('ka', 't1'), Q('don')],
+      [E('don'), E('don'), S('ka'), S('ka'), S('ka'), S('ka'), E('don'), E('ka'), Q('ka')],
+      [T('don', 't1'), T('don', 't1'), T('don', 't1'), Q('ka'), S('don'), S('don'), S('ka'), S('ka'), Q('ka')],
+      [S('don'), S('don'), E('ka'), S('don'), S('don'), E('ka'), T('ka', 't2'), T('ka', 't2'), T('ka', 't2'), Q('don')],
+      [E('don'), E('don'), S('ka'), S('ka'), S('ka'), S('ka'), T('don', 't1'), T('don', 't1'), T('don', 't1'), Q('ka')],
+      [Q('don'), Q('ka'), S('don'), S('don'), S('ka'), S('ka'), Q('don')],
     ]),
     backing: buildArrangement({
-      beatsPerMeasure: 3,
-      style: 'ballad',
-      chords: ['G', 'D', 'G', 'D', 'Em', 'C', 'G', 'D', 'C', 'D', 'G', 'D', 'Em', 'C', 'D', 'G'],
-      melody: stage3Melody,
-      starHarmony: stage3StarHarmony,
-    }),
-  },
-
-  {
-    id: 'stage-4',
-    number: 4,
-    title: '壓軸安可：6/8 重金屬狂想',
-    theoryFocus: '6/8 拍（以八分音符為一拍，每小節 6 拍、兩大拍律動）',
-    theoryTip: '6/8 拍要把 6 個八分音符分成「1-2-3｜4-5-6」兩組強弱律動，附點四分音符佔滿半小節（3 拍）！',
-    timeSignature: [6, 8],
-    bpm: 152, // 152 eighth-notes per min (~50.7 dotted-quarter pulses/min)
-    totalMeasures: 16,
-    notes: buildChart(6, 8, [
-      // Intro (M0-M1): Iconic 6/8 gallop
-      [E6('don'), E6('ka'), E6('ka'), E6('don'), E6('ka'), E6('ka')],
-      [Q6('don'), E6('ka'), DQ6('don')],
-      // Verse (M2-M7): Mastering 1-2-3 | 4-5-6 compound feel
-      [E6('don'), E6('ka'), E6('ka'), E6('don'), E6('ka'), E6('ka')],
-      [Q6('don'), E6('ka'), Q6('don'), E6('ka')],
-      [DQ6('don'), E6('ka'), E6('ka'), E6('ka')],
-      [Q6('don'), E6('ka'), R_E6(), E6('don'), E6('ka')],
-      [E6('don'), S6('ka'), S6('ka'), E6('ka'), Q6('don'), E6('ka')],
-      [Q6('don'), E6('ka'), DQ6('ka')],
-      // Pre-Chorus (M8-M9): Driving battle march build
-      [E6('don'), E6('don'), E6('ka'), E6('don'), E6('don'), E6('ka')],
-      [E6('don'), S6('ka'), S6('ka'), E6('ka'), E6('don'), S6('ka'), S6('ka'), E6('ka')],
-      // Chorus (M10-M15): Epic 6/8 Celtic-Metal Anthem!
-      [Q6('don'), E6('ka'), E6('don'), E6('ka'), E6('ka')],
-      [DQ6('don'), Q6('ka'), E6('don')],
-      [E6('don'), E6('ka'), E6('ka'), R_E6(), E6('don'), E6('ka')],
-      [E6('don'), Q6('ka'), Q6('don'), E6('ka')],
-      [E6('don'), S6('don'), S6('don'), E6('ka'), E6('don'), E6('ka'), E6('ka')],
-      [DQ6('don'), DQ6('don')],
-    ]),
-    backing: buildArrangement({
-      beatsPerMeasure: 6,
-      style: 'celtic',
-      chords: ['Cm', 'Bb', 'Cm', 'Bb', 'Ab', 'Gm', 'Cm', 'Bb', 'Ab', 'Bb', 'Cm', 'Ab', 'Eb', 'Bb', 'Bb', 'Cm'],
-      melody: stage4Melody,
-      starHarmony: stage4StarHarmony,
+      beatsPerMeasure: 4,
+      style: 'jrock',
+      chords: ['C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'F', 'G', 'C', 'G', 'Am', 'F', 'G', 'C'],
+      melody: stage1Melody,
+      starHarmony: stage1StarHarmony,
     }),
   },
 ];
