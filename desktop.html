@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搖滾節拍！樂理英雄 — 電腦寬螢幕版 ROCK BEAT! DESKTOP EDITION</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="desktop.css" />
+</head>
+<body class="desktop-edition">
+  <!-- Full-Viewport Atmospheric Rock Concert Backdrop (Behind Menu & Result) -->
+  <div class="desktop-concert-backdrop" aria-hidden="true"></div>
+
+  <!-- Sweeping Arena Rock Concert Spotlights -->
+  <div class="concert-spotlights" aria-hidden="true">
+    <div class="beam beam-cyan"></div>
+    <div class="beam beam-crimson"></div>
+    <div class="beam beam-gold"></div>
+  </div>
+
+  <!-- Screen 0: 16:9 Widescreen Desktop Splash Screen (Matches desktop_preview_1_splash) -->
+  <section id="splash-screen" class="screen active desktop-splash-screen">
+    <div class="splash-stage desktop-splash-stage">
+      <img src="assets/splash-desktop.jpg" alt="搖滾節拍！樂理英雄 電腦寬螢幕版" class="desktop-splash-artwork" />
+      <div class="desktop-splash-vignette" aria-hidden="true"></div>
+      <div class="splash-fx-overlay" aria-hidden="true">
+        <span class="spark-dot s1"></span>
+        <span class="spark-dot s2"></span>
+        <span class="spark-dot s3"></span>
+        <span class="spark-dot s4"></span>
+      </div>
+
+      <div class="desktop-splash-cta-zone">
+        <button id="btn-play-now" class="splash-play-btn desktop-splash-btn" type="button">
+          <span>⚡ 點擊開始 PLAY NOW ⚡</span>
+        </button>
+        <div class="splash-touch-hint">PRESS ENTER OR CLICK TO START • PC 電腦寬螢幕版</div>
+      </div>
+
+      <a href="index.html" class="mode-switch-chip desktop-splash-corner-switch" title="切換至手機直向版">📱 手機直向版</a>
+    </div>
+  </section>
+
+  <!-- 16:9 Widescreen Desktop Arcade Shell -->
+  <div id="app" class="app-shell desktop-app-shell hidden">
+
+    <!-- Screen 1: Two-Column Widescreen Menu & Stage Select (Matches desktop_preview_2_menu) -->
+    <section id="menu-screen" class="screen desktop-menu-screen">
+      <!-- Top Navigation Bar (64px Arcade Header) -->
+      <header class="desktop-topbar">
+        <div class="desktop-brand-left">
+          <button id="btn-back-splash" class="desktop-avatar-btn" type="button" title="回到封面">
+            <img src="assets/shiba-avatar.jpg" alt="搖滾柴犬" class="avatar-thumb desktop-brand-avatar" />
+          </button>
+          <span class="desktop-brand-neon">搖滾節拍！</span>
+          <a href="index.html" class="desktop-nav-pill subtle-pill" title="前往手機直向版">📱 手機版</a>
+        </div>
+
+        <div class="desktop-topbar-right">
+          <div class="desktop-stat-chips" title="累積遊玩次數與總分">
+            <span class="currency-chip"><span class="bolt-ico">⚡</span><span id="stat-plays">0</span></span>
+            <span class="currency-chip"><span class="coin-ico">★</span><span id="stat-total-score">0</span></span>
+          </div>
+          <button id="btn-open-leaderboard" class="desktop-nav-pill lb-nav-pill" type="button">🏆 英雄榜</button>
+          <button id="btn-open-mic-cal" class="desktop-nav-pill mic-nav-pill" type="button">🎙️ 實體收音</button>
+          <button id="btn-guide" class="desktop-nav-pill" type="button">❓ 玩法說明</button>
+          <button id="btn-open-settings" class="desktop-nav-pill" type="button">⚙️ 設定</button>
+          <button id="btn-settings-top" class="mini-icon-btn hidden-desktop-dup" type="button" title="音效與按鍵設定">⚙</button>
+        </div>
+      </header>
+
+      <!-- Two-Column Widescreen Body -->
+      <div class="desktop-menu-grid">
+        <!-- Left Column (44%): Open Hero Showcase + Practice & Difficulty Glass Card -->
+        <div class="desktop-menu-left">
+          <!-- Open Hero Showcase (No cramped dark box!) -->
+          <div class="desktop-hero-showcase">
+            <div class="desktop-hero-title-col">
+              <h1 class="neon-logo desktop-neon-logo">
+                <span class="logo-top">搖滾節拍！</span>
+                <span class="logo-bot">樂理英雄</span>
+              </h1>
+              <div class="desktop-hero-subtitle">ROCK BEAT! MUSIC THEORY HERO</div>
+            </div>
+            <div class="desktop-hero-mascot-open">
+              <img
+                src="assets/desktop-menu-shiba.jpg"
+                onerror="this.onerror=null;this.src='assets/shiba-avatar.jpg';"
+                alt="搖滾吉他柴犬"
+                class="desktop-menu-shiba-img"
+              />
+            </div>
+          </div>
+
+          <!-- Glassmorphic Practice & Difficulty Card -->
+          <div class="glass-panel practice-card desktop-practice-card">
+            <div class="desktop-practice-header">
+              <span class="practice-head-title"><span class="cyan-note-ico">🎵</span> 練習與難度設定</span>
+              <span class="practice-eq-bars" aria-hidden="true"></span>
+            </div>
+
+            <div class="practice-body desktop-practice-body">
+              <!-- Drum Mode (Full-Width 2-Column 54px Arcade Pills) -->
+              <div class="desktop-control-group">
+                <div class="desktop-control-label">鼓組模式 (Drum Mode)</div>
+                <div class="desktop-pill-grid-2" role="group" aria-label="鼓組模式">
+                  <button class="drum-mode-pill active" data-drum-mode="dual" type="button">🥁 雙鼓 (大小鼓)</button>
+                  <button class="drum-mode-pill" data-drum-mode="single" type="button">單鼓 (純節奏)</button>
+                </div>
+              </div>
+
+              <!-- Difficulty (Full-Width 3-Column 54px Arcade Pills) -->
+              <div class="desktop-control-group">
+                <div class="desktop-control-label">難度選擇 (Difficulty)</div>
+                <div class="desktop-pill-grid-3" role="group" aria-label="難度選擇">
+                  <button class="speed-pill" data-speed="0.75" data-mode="easy" type="button">Easy</button>
+                  <button class="speed-pill active" data-speed="1" data-mode="normal" type="button">🎖️ Normal</button>
+                  <button class="speed-pill" data-speed="1.25" data-mode="hard" type="button">Hard ⚡</button>
+                </div>
+              </div>
+
+              <!-- Assists -->
+              <div class="desktop-control-group">
+                <div class="desktop-control-label">輔助設定 (Assists)</div>
+                <div class="toggles-row desktop-toggles-stack">
+                  <label class="neon-check desktop-neon-check">
+                    <input type="checkbox" id="toggle-metronome" checked />
+                    <span class="check-box"></span>
+                    <span class="check-text"><strong>節拍器音效</strong></span>
+                  </label>
+                  <label class="neon-check desktop-neon-check">
+                    <input type="checkbox" id="toggle-counting" checked />
+                    <span class="check-box"></span>
+                    <span class="check-text"><strong>顯示數拍提示 (1 &amp; 2 &amp;)</strong></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Compact Keyboard Shortcut Bar -->
+              <div class="desktop-key-hint-strip">
+                <span>⌨️ 快捷鍵：</span>
+                <kbd>◀</kbd><kbd>▶</kbd> 選關
+                <span class="hint-dot">•</span>
+                <kbd>Enter</kbd> 開始
+                <span class="hint-dot">•</span>
+                <kbd>D</kbd><kbd>F</kbd> 小鼓 / <kbd>J</kbd><kbd>K</kbd> 大鼓
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (56%): Large Neon Stage Card + Top 3 Leaderboard + Massive ROCK ON CTA -->
+        <div class="desktop-menu-right">
+          <!-- Large Neon Cyan-Pink Bordered Stage Card with Integrated Carousel Pager -->
+          <div class="stage-carousel-section desktop-stage-section">
+            <div class="desktop-stage-waveform" aria-hidden="true"></div>
+            <div class="stage-carousel-viewport desktop-stage-viewport">
+              <div id="stage-carousel-card" class="stage-focus-card desktop-stage-card"></div>
+            </div>
+            <div class="carousel-pager desktop-carousel-pager">
+              <button id="btn-prev-stage" class="pager-arrow pager-prev" type="button" aria-label="上一關">◀</button>
+              <span id="pager-current" class="pager-active">Stage 01 / 03</span>
+              <span class="pager-sep hidden-desktop-pager">|</span>
+              <span id="pager-next" class="pager-muted hidden-desktop-pager">Stage 02</span>
+              <button id="btn-next-stage-nav" class="pager-arrow pager-next" type="button" aria-label="下一關">▶</button>
+            </div>
+          </div>
+
+          <!-- Top 3 Leaderboard Card -->
+          <div class="glass-panel desktop-top3-card">
+            <div class="desktop-top3-head">
+              <span>🏆 本關 Top 3 英雄榜</span>
+              <span id="menu-top3-badge" class="lb-mode-badge"></span>
+            </div>
+            <div id="menu-top3-list" class="desktop-top3-list">
+              <div class="lb-empty">載入英雄榜中...</div>
+            </div>
+          </div>
+
+          <!-- Massive Pink-to-Gold ROCK ON CTA -->
+          <button id="btn-rock-on" class="rock-on-cta desktop-rock-on-cta" type="button">
+            <span class="cta-sparkles left-sparkles" aria-hidden="true">✦ ✧</span>
+            <span class="cta-main">⚡ ROCK ON! 開始演奏 ⚡</span>
+            <span class="cta-sparkles right-sparkles" aria-hidden="true">✧ ✦</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: 16:9 Widescreen Arcade Gameplay Screen (Matches desktop_preview_3_gameplay) -->
+    <section id="game-screen" class="screen desktop-game-screen">
+      <!-- Thin Glowing Song Progress Bar -->
+      <div class="song-progress-track desktop-song-progress" aria-hidden="true">
+        <div id="hud-progress-fill" class="song-progress-fill"></div>
+      </div>
+
+      <!-- Angled Cyber-Arcade Top HUD (74px tall) -->
+      <div class="play-topbar desktop-play-topbar">
+        <!-- Left Angled Neon Stage Tab -->
+        <div class="desktop-hud-stage-tab">
+          <span id="desktop-stage-num" class="desktop-stage-num">STAGE 01</span>
+          <span id="desktop-stage-pill" class="desktop-stage-pill">抒情搖滾</span>
+        </div>
+
+        <!-- Center Ultra-Wide Thick Skewed ROCK HEAT Gauge -->
+        <div id="rock-meter-wrap" class="rock-heat-col desktop-heat-col">
+          <div class="heat-header desktop-heat-header">
+            <span class="heat-title">⚡ ROCK HEAT</span>
+          </div>
+          <div class="heat-bar-track desktop-heat-track">
+            <div id="hud-gauge-fill" class="heat-bar-fill desktop-heat-fill">
+              <span class="heat-flame-tip" aria-hidden="true"></span>
+            </div>
+            <span id="hud-gauge-pct" class="heat-pct desktop-heat-pct">0%</span>
+            <span id="gauge-star-banner" class="heat-star-banner">⚡ STAR POWER 2X! ⚡</span>
+          </div>
+        </div>
+
+        <!-- Right HUD Cluster: SCORE + STREAK + Pause & Settings Circular Arcade Buttons -->
+        <div class="play-stats-col desktop-stats-col">
+          <div class="play-stat desktop-play-stat">
+            <span class="ps-label score-lbl">SCORE</span>
+            <span id="hud-score" class="ps-val score-digits">000,000</span>
+          </div>
+          <div class="play-stat desktop-play-stat">
+            <span class="ps-label streak-lbl">STREAK</span>
+            <span id="hud-combo" class="ps-val streak-digits">0</span>
+          </div>
+          <div class="desktop-hud-btns">
+            <button id="btn-pause" class="pause-mini-btn desktop-arcade-circle-btn" type="button" title="暫停 (Esc)">⏸</button>
+            <button id="btn-settings-game" class="pause-mini-btn desktop-arcade-circle-btn" type="button" title="音效與按鍵設定">⚙</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wide Live Concert Stage with Full-Body 4-State Shiba Guitarist -->
+      <div id="concert-stage-area" class="concert-stage-area desktop-concert-stage">
+        <div class="desktop-stage-vignette" aria-hidden="true"></div>
+        <div id="mascot-container" class="stage-shiba-layer"></div>
+        <div id="stage-combo-banner" class="stage-combo-banner desktop-combo-banner hidden">
+          <span id="stage-combo-num">0</span>
+          <small>COMBO!</small>
+        </div>
+      </div>
+
+      <!-- Full-Width Music Notation Highway (Canvas) -->
+      <div id="canvas-stage-frame" class="neon-track-frame desktop-track-frame">
+        <canvas id="game-canvas"></canvas>
+        <div id="count-in-overlay" class="count-in-overlay hidden"></div>
+      </div>
+
+      <!-- Optional Live Mic Status Strip (Visible when Mic Mode is ON) -->
+      <div id="game-mic-strip" class="game-mic-strip desktop-mic-strip hidden">
+        <span class="mic-live-dot">🎙️ 收音打鼓中</span>
+        <div class="mic-live-bar">
+          <div id="game-mic-level" class="mic-live-fill"></div>
+        </div>
+        <span id="game-mic-detected" class="mic-detected-tag">等待敲擊...</span>
+      </div>
+
+      <!-- Bottom 3D Keycap Console Deck -->
+      <div class="desktop-console-tray">
+        <!-- 2-Drum Mode: Left Cyan SNARE [D][F] + Right Crimson KICK [J][K] -->
+        <div id="pad-grid" class="pad-grid-2col desktop-pad-deck" role="group" aria-label="搖滾節奏打擊按鍵">
+          <button id="pad-left" class="taiko-zone neon-pad snare-pad desktop-key-pad" type="button" data-voice="ka" data-side="left">
+            <div class="pad-wave" aria-hidden="true"></div>
+            <div class="pad-title-stack">
+              <strong>SNARE</strong>
+              <small>小鼓</small>
+            </div>
+            <span class="keycap-waves" aria-hidden="true">(((</span>
+            <div class="keycap-group">
+              <kbd class="keycap-3d cyan">D</kbd>
+              <kbd class="keycap-3d cyan">F</kbd>
+            </div>
+            <span class="keycap-waves" aria-hidden="true">)))</span>
+          </button>
+
+          <button id="pad-right" class="taiko-zone neon-pad kick-pad desktop-key-pad" type="button" data-voice="don" data-side="right">
+            <div class="pad-wave" aria-hidden="true"></div>
+            <span class="keycap-waves" aria-hidden="true">(((</span>
+            <div class="keycap-group">
+              <kbd class="keycap-3d pink">J</kbd>
+              <kbd class="keycap-3d pink">K</kbd>
+            </div>
+            <span class="keycap-waves" aria-hidden="true">)))</span>
+            <div class="pad-title-stack">
+              <strong>KICK</strong>
+              <small>大鼓</small>
+            </div>
+          </button>
+        </div>
+
+        <!-- 1-Drum Pure Rhythm Mode: Wide Golden 3D SPACE Keycap -->
+        <div id="pad-single-wrap" class="pad-single-wrap desktop-single-deck hidden" role="group" aria-label="單鼓純節奏打擊鍵">
+          <button id="pad-single" class="taiko-zone neon-pad single-pad desktop-key-pad" type="button" data-voice="ka">
+            <div class="pad-wave" aria-hidden="true"></div>
+            <span class="keycap-waves" aria-hidden="true">(((</span>
+            <div class="keycap-group">
+              <kbd class="keycap-3d gold wide">SPACE</kbd>
+            </div>
+            <span class="keycap-waves" aria-hidden="true">)))</span>
+            <span class="pad-label">D / F / J / K · 單鼓純節奏敲擊</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Two-Column Widescreen Result & Top-10 Leaderboard (Matches desktop_preview_4_result) -->
+    <section id="result-screen" class="screen desktop-result-screen">
+      <div class="desktop-result-layout">
+        <!-- Top Centered Celebration Header -->
+        <header class="desktop-result-celebration">
+          <h1 class="desktop-stage-clear-heading">🎸 演出完成！STAGE CLEAR</h1>
+          <h2 id="result-stage-title" class="result-title desktop-result-subtitle"></h2>
+          <div id="res-badges" class="result-badges-row"></div>
+        </header>
+
+        <!-- Two Equal Side-by-Side Glass Cards -->
+        <div class="desktop-result-columns">
+          <!-- Left Neon Pink-Cyan Bordered Card -->
+          <div class="glass-panel desktop-result-left-card">
+            <!-- Hero Rank + Score Row -->
+            <div class="desktop-res-hero-row">
+              <div class="result-rank-stage desktop-rank-stage">
+                <div class="rank-burst-rays" aria-hidden="true"></div>
+                <div id="result-rank" class="result-rank-mega rank-S">S</div>
+              </div>
+
+              <div class="desktop-score-hero-block">
+                <div class="desktop-score-caption">總分 SCORE</div>
+                <div id="res-score" class="desktop-mega-score">0</div>
+                <div class="desktop-acc-combo-line">
+                  準確率 <strong id="res-accuracy">0%</strong>
+                  <span class="dot-sep">•</span>
+                  最大連擊 <strong id="res-combo">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Middle Row: 3 Colored Stat Boxes + Rainbow Timing Bar + Celebratory Shiba -->
+            <div class="desktop-res-mid-row">
+              <div class="desktop-judgement-and-meter">
+                <div class="desktop-judgement-boxes">
+                  <div class="judge-stat-box cyan-box">
+                    <span class="judge-box-lbl">PERFECT</span>
+                    <span id="res-perfect" class="judge-box-val">0</span>
+                  </div>
+                  <div class="judge-stat-box gold-box">
+                    <span class="judge-box-lbl">GOOD</span>
+                    <span id="res-good" class="judge-box-val">0</span>
+                  </div>
+                  <div class="judge-stat-box pink-box">
+                    <span class="judge-box-lbl">MISS</span>
+                    <span id="res-miss" class="judge-box-val">0</span>
+                  </div>
+                  <!-- Preserved for backwards compatibility with shared main.js -->
+                  <span id="res-judgements" class="hidden">0 / 0 / 0</span>
+                </div>
+
+                <!-- Rainbow Timing Meter -->
+                <div id="desktop-timing-meter" class="desktop-timing-meter">
+                  <div class="timing-rainbow-track">
+                    <span class="timing-center-tick" aria-hidden="true"></span>
+                    <span id="desktop-timing-dot" class="timing-indicator-dot"></span>
+                  </div>
+                  <div class="timing-meter-labels">
+                    <span>偏快</span>
+                    <span class="timing-lbl-precise">精準</span>
+                    <span>偏慢</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="desktop-result-mascot-wrap">
+                <img
+                  src="assets/desktop-result-shiba.jpg"
+                  onerror="this.onerror=null;this.src='assets/shiba-avatar.jpg';"
+                  alt="演出成功搖滾柴犬"
+                  class="desktop-result-mascot"
+                />
+              </div>
+            </div>
+
+            <!-- Compact Theory & Timing Tip -->
+            <div id="res-feedback-box" class="result-feedback desktop-result-feedback"></div>
+
+            <!-- Bottom 4-Button Action Row -->
+            <div class="result-actions desktop-result-actions">
+              <button id="btn-retry" class="desktop-res-btn" type="button">🔄 再玩一次</button>
+              <button id="btn-next-stage" class="desktop-res-btn neon-next-btn" type="button">➡ 下一關</button>
+              <button id="btn-back-menu" class="desktop-res-btn" type="button">🏠 返回選單</button>
+              <button id="btn-share-score" class="desktop-res-btn" type="button">📣 複製戰績分享</button>
+            </div>
+          </div>
+
+          <!-- Right Gold-Bordered Top 10 Leaderboard Card -->
+          <div class="glass-panel desktop-result-right-card">
+            <div class="desktop-lb-card-head">
+              <h3 class="desktop-lb-gold-title">🏆 英雄榜 TOP 10</h3>
+              <span id="result-lb-badge" class="lb-mode-badge"></span>
+            </div>
+
+            <div id="result-leaderboard-section" class="result-lb-section desktop-lb-section">
+              <div id="lb-speed-notice" class="lb-speed-notice hidden">
+                ⚡ 使用 <strong>Normal</strong> 或 <strong>Hard</strong> 難度挑戰即可角逐頭十名英雄榜！（Easy 為練習模式）
+              </div>
+
+              <form id="lb-entry-form" class="lb-entry-form desktop-lb-entry-form hidden" autocomplete="off">
+                <div class="lb-form-title">🎉 恭喜打入前十名！輸入名稱登錄英雄榜</div>
+                <div class="desktop-lb-inline-row">
+                  <input
+                    type="text"
+                    id="lb-input-name"
+                    class="lb-input desktop-lb-input"
+                    maxlength="16"
+                    required
+                    placeholder="輸入玩家名稱..."
+                    aria-label="玩家暱稱"
+                  />
+                  <button type="submit" id="btn-lb-submit" class="desktop-gold-submit-btn">登錄成績</button>
+                </div>
+                <div id="lb-form-msg" class="lb-form-msg"></div>
+              </form>
+
+              <div class="result-lb-board desktop-lb-board">
+                <div class="desktop-lb-table-head" aria-hidden="true">
+                  <span>排名</span>
+                  <span class="col-player">玩家名稱</span>
+                  <span class="col-diff">難度</span>
+                  <span class="col-score">分數</span>
+                  <span class="col-acc">準確率</span>
+                  <span class="col-rank">評價</span>
+                </div>
+                <div id="result-lb-list" class="lb-list desktop-lb-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pause-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="glass-panel modal-card">
+      <h2>⏸ 演出暫停 PAUSED</h2>
+      <p id="hud-stage-meta" class="pause-meta"></p>
+      <p id="hud-theory-tip" class="pause-tip"></p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="rock-on-cta compact-cta" type="button">繼續搖滾 RESUME</button>
+        <button id="btn-settings-pause" class="accent-btn" type="button">⚙ 音效與按鍵設定 SETTINGS</button>
+        <button id="btn-restart-pause" class="secondary-btn" type="button">重新開始 RESTART</button>
+        <button id="btn-quit-pause" class="secondary-btn" type="button">返回選單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="glass-panel modal-card settings-card">
+      <h2>⚙ 音效與按鍵設定 SETTINGS</h2>
+      <div class="settings-list">
+        <div class="setting-item">
+          <div class="offset-header">
+            <label for="input-bgm-vol"><strong>🎵 音樂音量</strong> <small>BGM VOLUME</small></label>
+            <span id="bgm-vol-val" class="offset-val">100%</span>
+          </div>
+          <input type="range" id="input-bgm-vol" class="neon-slider" min="0" max="150" step="5" value="100" />
+        </div>
+
+        <div class="setting-item">
+          <div class="offset-header">
+            <label for="input-drum-vol"><strong>🥁 鼓聲音量</strong> <small>DRUM VOLUME</small></label>
+            <span id="drum-vol-val" class="offset-val">100%</span>
+          </div>
+          <input type="range" id="input-drum-vol" class="neon-slider" min="0" max="150" step="5" value="100" />
+        </div>
+
+        <div class="setting-item">
+          <div class="offset-header">
+            <label for="input-audio-offset"><strong>🎧 藍牙/音訊延遲校正</strong> <small>OFFSET</small></label>
+            <span id="audio-offset-val" class="offset-val">0ms</span>
+          </div>
+          <input type="range" id="input-audio-offset" class="neon-slider" min="-150" max="150" step="5" value="0" />
+        </div>
+
+        <div class="setting-item swap-row">
+          <label class="neon-check">
+            <input type="checkbox" id="toggle-swap-pads" />
+            <span class="check-box"></span>
+            <span class="check-text">
+              <strong>交換左右鼓鍵位置</strong>
+              <small id="swap-pads-desc">目前：左 SNARE (藍 D/F) ｜ 右 KICK (紅 J/K)</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="setting-item swap-row">
+          <div class="mic-setting-row">
+            <label class="neon-check">
+              <input type="checkbox" id="toggle-mic-mode" />
+              <span class="check-box"></span>
+              <span class="check-text">
+                <strong>🎙️ 實體收音打鼓模式（免按鍵）</strong>
+                <small>用拍手、敲桌或真實樂器遊玩（建議戴耳機）</small>
+              </span>
+            </label>
+            <button id="btn-cal-from-settings" class="mini-cal-btn" type="button">校正</button>
+          </div>
+        </div>
+      </div>
+      <button id="btn-close-settings" class="rock-on-cta compact-cta" type="button">完成設定 DONE</button>
+    </div>
+  </div>
+
+  <!-- 10-Second Acoustic Mic Calibration Modal -->
+  <div id="mic-cal-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="glass-panel modal-card mic-cal-card">
+      <h2>🎙️ 實體收音打鼓校正精靈</h2>
+      <p class="mic-headphone-tip">🎧 強烈建議<strong>戴上耳機</strong>，避免電腦喇叭音樂干擾收音！</p>
+
+      <div id="mic-error-box" class="mic-error-box hidden"></div>
+
+      <div class="mic-meter-panel">
+        <div class="offset-header">
+          <span><strong>即時收音音量</strong></span>
+          <span id="mic-hz-readout" class="offset-val">0 Hz</span>
+        </div>
+        <div class="mic-meter-track">
+          <div id="mic-meter-fill" class="mic-meter-fill"></div>
+          <div id="mic-meter-thresh" class="mic-meter-thresh"></div>
+        </div>
+        <div class="mic-test-lights">
+          <span id="mic-light-snare" class="mic-test-pill snare">🔵 SNARE 小鼓</span>
+          <span id="mic-light-kick" class="mic-test-pill kick">🔴 KICK 大鼓</span>
+        </div>
+      </div>
+
+      <div class="mic-steps-list">
+        <div class="mic-step-row">
+          <div class="mic-step-info">
+            <strong>步驟 1：測環境底噪</strong>
+            <small id="mic-step1-status">保持安靜 1 秒</small>
+          </div>
+          <button id="btn-mic-step1" class="accent-btn mic-step-btn" type="button">開始測底噪</button>
+        </div>
+
+        <div class="mic-step-row">
+          <div class="mic-step-info">
+            <strong>步驟 2：敲 3 下「KICK 大鼓」</strong>
+            <small id="mic-step2-status">例：拍木桌中央 / 拍大腿（低音悶響）</small>
+          </div>
+          <button id="btn-mic-step2" class="accent-btn mic-step-btn" type="button">錄製大鼓 (0/3)</button>
+        </div>
+
+        <div class="mic-step-row">
+          <div class="mic-step-info">
+            <strong>步驟 3：敲 3 下「SNARE 小鼓」</strong>
+            <small id="mic-step3-status">例：拍手 / 敲筆 / 敲桌邊（高音清脆）</small>
+          </div>
+          <button id="btn-mic-step3" class="accent-btn mic-step-btn" type="button">錄製小鼓 (0/3)</button>
+        </div>
+      </div>
+
+      <div class="setting-item" style="margin-bottom: 14px;">
+        <div class="offset-header">
+          <label for="input-mic-sens"><strong>收音靈敏度</strong> <small>SENSITIVITY</small></label>
+          <span id="mic-sens-val" class="offset-val">100%</span>
+        </div>
+        <input type="range" id="input-mic-sens" class="neon-slider" min="50" max="200" step="10" value="100" />
+      </div>
+
+      <div class="mic-modal-actions">
+        <button id="btn-mic-enable-close" class="rock-on-cta compact-cta" type="button">🎙️ 啟用收音模式並完成</button>
+        <button id="btn-mic-disable-close" class="secondary-btn" type="button">關閉收音（改回按鍵模式）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div id="guide-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="glass-panel modal-card guide-card">
+      <h2>⚡ 電腦版操作與樂理說明 HOW TO PLAY</h2>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h3 class="ka-text">● 青藍音符（上弦）＝ SNARE 小鼓</h3>
+          <p>按鍵盤 <strong>D</strong> 或 <strong>F</strong>（或點擊左方藍色鼓鍵），可在「設定」自由交換左右位置。</p>
+        </div>
+        <div class="guide-item">
+          <h3 class="don-text">● 霓虹紅音符（下弦）＝ KICK 大鼓</h3>
+          <p>按鍵盤 <strong>J</strong> 或 <strong>K</strong>（或點擊右方紅色鼓鍵），支援雙指交替高速連打十六分音符。</p>
+        </div>
+        <div class="guide-item">
+          <h3>♪ 單鼓純節奏模式</h3>
+          <p>切換「單鼓 (純節奏)」後，按 <strong>空白鍵 Space</strong> 或 D/F/J/K 任意鍵皆可擊打，專注節拍視奏！</p>
+        </div>
+        <div class="guide-item">
+          <h3>⚡ 100% ROCK HEAT 狂熱閃光</h3>
+          <p>連擊累積上方火焰熱度棒，滿 100% 觸發 <strong>STAR POWER 2X</strong> 全場爆閃與雙倍分數！</p>
+        </div>
+      </div>
+      <button id="btn-close-guide" class="rock-on-cta compact-cta" type="button">ROCK ON! 我知道了</button>
+    </div>
+  </div>
+
+  <!-- Top-10 Leaderboard Modal -->
+  <div id="leaderboard-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="glass-panel modal-card lb-modal-card">
+      <div class="lb-modal-head">
+        <h2>🏆 英雄榜 TOP 10</h2>
+        <span id="modal-lb-badge" class="lb-mode-badge"></span>
+      </div>
+      <div id="lb-mode-tabs" class="lb-diff-tabs" role="tablist">
+        <button class="lb-mode-btn active" data-lb-mode="dual" type="button">雙鼓榜 (2-Drum)</button>
+        <button class="lb-mode-btn" data-lb-mode="single" type="button">單鼓榜 (1-Drum)</button>
+      </div>
+      <div id="lb-stage-tabs" class="lb-stage-tabs" role="tablist">
+        <button class="lb-tab active" data-lb-stage="stage-1" type="button">Stage 1</button>
+        <button class="lb-tab" data-lb-stage="stage-2" type="button">Stage 2</button>
+        <button class="lb-tab" data-lb-stage="stage-3" type="button">Stage 3</button>
+      </div>
+      <div id="lb-diff-tabs" class="lb-diff-tabs" role="tablist">
+        <button class="lb-diff-btn active" data-lb-diff="all" type="button">全部 ALL</button>
+        <button class="lb-diff-btn" data-lb-diff="normal" type="button">Normal</button>
+        <button class="lb-diff-btn" data-lb-diff="hard" type="button">Hard ⚡</button>
+      </div>
+      <div id="modal-lb-list" class="lb-list lb-modal-list"></div>
+      <button id="btn-close-leaderboard" class="secondary-btn" type="button" style="margin-top: 12px;">關閉 CLOSE</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
