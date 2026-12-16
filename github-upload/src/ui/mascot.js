@@ -1,16 +1,22 @@
 /**
  * 4-State Concert Stage Shiba Rocker Controller:
- * - idle: Happy playing electric guitar (assets/stage-shiba.jpg)
- * - sad: Disappointed droopy ears on miss / wrong voice / slow hit (assets/stage-shiba-sad.jpg)
- * - combo: 10+ streak fiery pumped-up smile (assets/stage-shiba-combo.jpg)
- * - star: 100% ROCK HEAT sunglasses super-excited rockstar (assets/stage-shiba-star.jpg)
+ * - Mobile (index.html): assets/stage-shiba*.jpg
+ * - Desktop 16:9 Edition (desktop.html, body.desktop-edition): wide full-body concert stage
+ *   assets/desktop-stage-{idle,sad,combo,star}.jpg with automatic fallback to mobile assets.
  */
 
-const STATE_IMAGES = {
+const MOBILE_STATE_IMAGES = {
   idle: 'assets/stage-shiba.jpg',
   sad: 'assets/stage-shiba-sad.jpg',
   combo: 'assets/stage-shiba-combo.jpg',
   star: 'assets/stage-shiba-star.jpg',
+};
+
+const DESKTOP_STATE_IMAGES = {
+  idle: 'assets/desktop-stage-idle.jpg',
+  sad: 'assets/desktop-stage-sad.jpg',
+  combo: 'assets/desktop-stage-combo.jpg',
+  star: 'assets/desktop-stage-star.jpg',
 };
 
 export class MascotController {
@@ -24,18 +30,29 @@ export class MascotController {
     this.lastCombo = 0;
     this.lastStar = false;
 
+    const isDesktop = document.body.classList.contains('desktop-edition');
+    const imageMap = isDesktop ? DESKTOP_STATE_IMAGES : MOBILE_STATE_IMAGES;
+
     // Preload all 4 layered stage images for instant 0ms expression switching
     this.layers = {};
-    this.container.innerHTML = '';
-    Object.entries(STATE_IMAGES).forEach(([key, src]) => {
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = `搖滾柴犬-${key}`;
-      img.className = 'stage-shiba-img';
-      if (key === 'idle') img.classList.add('active');
-      this.container.appendChild(img);
-      this.layers[key] = img;
-    });
+    if (this.container) {
+      this.container.innerHTML = '';
+      Object.entries(imageMap).forEach(([key, src]) => {
+        const img = document.createElement('img');
+        if (isDesktop) {
+          img.onerror = () => {
+            img.onerror = null;
+            img.src = MOBILE_STATE_IMAGES[key];
+          };
+        }
+        img.src = src;
+        img.alt = `搖滾柴犬-${key}`;
+        img.className = isDesktop ? 'stage-shiba-img stage-shiba-photo' : 'stage-shiba-img';
+        if (key === 'idle') img.classList.add('active');
+        this.container.appendChild(img);
+        this.layers[key] = img;
+      });
+    }
 
     this.activeKey = 'idle';
   }

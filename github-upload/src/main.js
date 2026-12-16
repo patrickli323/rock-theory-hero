@@ -8,7 +8,59 @@ import { NotationRenderer } from './game/notationRenderer.js';
 import { GameEngine } from './game/gameEngine.js';
 import { MascotController } from './ui/mascot.js';
 
-const PREFS_STORAGE_KEY = 'rock_theory_hero_prefs_v2';
+const PREFS_STORAGE_KEY = 'rock_theory_hero_prefs_v3';
+const isDesktop = document.body.classList.contains('desktop-edition');
+
+const DEMO_LEADERBOARD_BY_STAGE = {
+  'stage-1': [
+    { playerName: '搖滾柴柴', score: 35200, accuracy: 95, rank: 'S', speed: 1.25, isDemo: true },
+    { playerName: '節奏大師', score: 33100, accuracy: 91, rank: 'A', speed: 1, isDemo: true },
+    { playerName: '吉他之魂', score: 31895, accuracy: 89, rank: 'A', speed: 1, isDemo: true },
+    { playerName: '電音小美', score: 29400, accuracy: 86, rank: 'A', speed: 1, isDemo: true },
+    { playerName: '鼓手K', score: 26210, accuracy: 82, rank: 'B', speed: 1, isDemo: true },
+  ],
+  'stage-2': [
+    { playerName: '放克小柴', score: 44800, accuracy: 96, rank: 'S', speed: 1.25, isDemo: true },
+    { playerName: '切分大師', score: 41250, accuracy: 92, rank: 'A', speed: 1, isDemo: true },
+    { playerName: '貝斯阿翔', score: 38600, accuracy: 90, rank: 'A', speed: 1, isDemo: true },
+    { playerName: '吉他之魂', score: 35100, accuracy: 86, rank: 'A', speed: 1, isDemo: true },
+    { playerName: '藍調鼓手', score: 31900, accuracy: 83, rank: 'B', speed: 1, isDemo: true },
+  ],
+  'stage-3': [
+    { playerName: '搖滾小柴', score: 48920, accuracy: 98, rank: 'S', speed: 1.25, isDemo: true },
+    { playerName: '吉他手阿翔', score: 45100, accuracy: 96, rank: 'S', speed: 1.25, isDemo: true },
+    { playerName: '節奏大師', score: 42850, accuracy: 94, rank: 'A', speed: 1, isDemo: true },
+    { playerName: '電音小美', score: 39400, accuracy: 91, rank: 'A', speed: 1, isDemo: true },
+    { playerName: '雙踏鼓王', score: 36210, accuracy: 88, rank: 'A', speed: 1, isDemo: true },
+  ],
+};
+
+function getDemoChallengers(stageKey) {
+  const baseStageId = String(stageKey || 'stage-1').replace(/-1d$/, '');
+  return (DEMO_LEADERBOARD_BY_STAGE[baseStageId] || DEMO_LEADERBOARD_BY_STAGE['stage-1']).map((d) => ({
+    ...d,
+  }));
+}
+
+function mergeWithDemoChallengers(realEntries, stageKey, shouldPad = true) {
+  const cleanReal = Array.isArray(realEntries) ? [...realEntries] : [];
+  if (!shouldPad && cleanReal.length >= 3) {
+    return cleanReal;
+  }
+  const realNames = new Set(
+    cleanReal.map((e) => String(e.playerName || e.player_name || '').trim().toLowerCase())
+  );
+  const demos = getDemoChallengers(stageKey).filter(
+    (d) => !realNames.has(d.playerName.toLowerCase())
+  );
+  return [...cleanReal, ...demos]
+    .sort(
+      (a, b) =>
+        (Number(b.score) || 0) - (Number(a.score) || 0) ||
+        (Number(b.accuracy) || 0) - (Number(a.accuracy) || 0)
+    )
+    .slice(0, 10);
+}
 
 function loadPrefs() {
   const defaults = {
@@ -225,14 +277,56 @@ const KICK_SVG = `
 `;
 
 function applyPadLayout() {
+  // Default (swapPads === false): Left D/F = ka (SNARE 小鼓, cyan), Right J/K = don (KICK 大鼓, red)
   const leftVoice = settings.swapPads ? 'don' : 'ka';
   const rightVoice = settings.swapPads ? 'ka' : 'don';
 
-  const configurePad = (el, voice, keysText) => {
+  const configurePad = (el, voice, side, keys) => {
     if (!el) return;
     el.dataset.voice = voice;
     el.classList.toggle('snare-pad', voice === 'ka');
     el.classList.toggle('kick-pad', voice === 'don');
+
+    if (isDesktop) {
+      const title = voice === 'ka' ? 'SNARE' : 'KICK';
+      const sub = voice === 'ka' ? '小鼓' : '大鼓';
+      const colorCls = voice === 'ka' ? 'cyan' : 'pink';
+      const [k1, k2] = keys;
+      const [code1, code2] = side === 'left' ? ['KeyD', 'KeyF'] : ['KeyJ', 'KeyK'];
+
+      if (side === 'left') {
+        el.innerHTML = `
+          <div class="pad-wave" aria-hidden="true"></div>
+          <div class="pad-title-stack">
+            <strong>${title}</strong>
+            <small>${sub}</small>
+          </div>
+          <span class="keycap-waves" aria-hidden="true">(((</span>
+          <div class="keycap-group">
+            <kbd class="keycap-3d ${colorCls}" data-key="${code1}">${k1}</kbd>
+            <kbd class="keycap-3d ${colorCls}" data-key="${code2}">${k2}</kbd>
+          </div>
+          <span class="keycap-waves" aria-hidden="true">)))</span>
+        `;
+      } else {
+        el.innerHTML = `
+          <div class="pad-wave" aria-hidden="true"></div>
+          <span class="keycap-waves" aria-hidden="true">(((</span>
+          <div class="keycap-group">
+            <kbd class="keycap-3d ${colorCls}" data-key="${code1}">${k1}</kbd>
+            <kbd class="keycap-3d ${colorCls}" data-key="${code2}">${k2}</kbd>
+          </div>
+          <span class="keycap-waves" aria-hidden="true">)))</span>
+          <div class="pad-title-stack">
+            <strong>${title}</strong>
+            <small>${sub}</small>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    const keysText = `${keys[0]} / ${keys[1]}`;
     const iconSlot = el.querySelector('.pad-icon-slot');
     if (iconSlot) iconSlot.innerHTML = voice === 'ka' ? SNARE_SVG : KICK_SVG;
     const label = el.querySelector('.pad-label');
@@ -242,8 +336,27 @@ function applyPadLayout() {
     }
   };
 
-  configurePad(padLeft, leftVoice, 'D / F');
-  configurePad(padRight, rightVoice, 'J / K');
+  configurePad(padLeft, leftVoice, 'left', ['D', 'F']);
+  configurePad(padRight, rightVoice, 'right', ['J', 'K']);
+
+  if (isDesktop && padSingle) {
+    if (!padSingle.querySelector('.keycap-3d')) {
+      padSingle.innerHTML = `
+        <div class="pad-wave" aria-hidden="true"></div>
+        <span class="keycap-waves" aria-hidden="true">(((</span>
+        <div class="keycap-group">
+          <kbd class="keycap-3d gold wide" data-key="Space">SPACE</kbd>
+        </div>
+        <span class="keycap-waves" aria-hidden="true">)))</span>
+        <div class="pad-title-stack">
+          <strong>RHYTHM 純節奏</strong>
+          <small>SPACE / D / F / J / K</small>
+        </div>
+      `;
+    } else {
+      padSingle.querySelector('.keycap-3d')?.setAttribute('data-key', 'Space');
+    }
+  }
 
   if (swapPadsDesc) {
     swapPadsDesc.textContent = settings.swapPads
@@ -354,8 +467,8 @@ function renderTopStats() {
     plays += r.playCount || 0;
     totalScore += r.bestScore || 0;
   });
-  statPlays.textContent = String(plays);
-  statTotalScore.textContent = totalScore.toLocaleString();
+  if (statPlays) statPlays.textContent = String(plays);
+  if (statTotalScore) statTotalScore.textContent = totalScore.toLocaleString();
 }
 
 function renderStageCarousel(direction = null) {
@@ -366,11 +479,45 @@ function renderStageCarousel(direction = null) {
   const [top, bottom] = stage.timeSignature;
   const stageNumStr = String(stage.number).padStart(2, '0');
   const nextNumStr = String(nextStage.number).padStart(2, '0');
+  const totalNumStr = String(STAGES.length).padStart(2, '0');
 
   stageCarouselCard.classList.remove('slide-in-right', 'slide-in-left');
   if (direction) {
     void stageCarouselCard.offsetWidth; // Force reflow to replay animation cleanly
     stageCarouselCard.classList.add(direction === 'next' ? 'slide-in-right' : 'slide-in-left');
+  }
+
+  if (isDesktop) {
+    const bestScoreStr = rec ? rec.bestScore.toLocaleString() : '0';
+    const bestAccStr = rec ? `${rec.bestAccuracy}%` : '尚未挑戰';
+    const bestRank = rec ? rec.bestRank : '-';
+    const conciseTheory = stage.theoryFocus
+      .replace(/[（(]\s*\d+\/\d+\s*拍[^）)]*[）)]\s*$/, '')
+      .trim();
+    stageCarouselCard.innerHTML = `
+      <div class="desktop-stage-inner">
+        <div class="stage-badge-row desktop-badge-row">
+          <span class="desktop-badge-pill cyan">第 ${stage.number} 關 STAGE ${stageNumStr}</span>
+          <span class="desktop-badge-pill pink">${top}/${bottom} 拍 • ${stage.bpm} BPM</span>
+        </div>
+        <h3 class="stage-card-title">${stage.title}</h3>
+        <div class="desktop-theory-pill">🎵 樂理提示：${conciseTheory}</div>
+        <div class="stage-record-bar desktop-record-bar">
+          <span class="desktop-best-score">最高分: <strong>${bestScoreStr}</strong> (${bestAccStr})</span>
+          <span class="rank-shield rank-${bestRank}">${bestRank}</span>
+        </div>
+      </div>
+    `;
+    if (pagerCurrent) pagerCurrent.textContent = `Stage ${stageNumStr} / ${totalNumStr}`;
+    if (pagerNext) {
+      pagerNext.textContent = '';
+      pagerNext.style.display = 'none';
+    }
+    document.querySelectorAll('.pager-sep').forEach((sep) => {
+      sep.style.display = 'none';
+    });
+    refreshDesktopMenuTop3(stage.id);
+    return;
   }
 
   stageCarouselCard.innerHTML = `
@@ -397,19 +544,105 @@ function renderStageCarousel(direction = null) {
     </div>
   `;
 
-  pagerCurrent.textContent = `Stage ${stageNumStr}`;
-  pagerNext.textContent = `Stage ${nextNumStr}`;
+  if (pagerCurrent) pagerCurrent.textContent = `Stage ${stageNumStr}`;
+  if (pagerNext) pagerNext.textContent = `Stage ${nextNumStr}`;
+  refreshDesktopMenuTop3(stage.id);
+}
+
+async function refreshDesktopMenuTop3(stageId) {
+  const listEl = document.getElementById('menu-top3-list');
+  if (!listEl) return;
+  const badgeEl = document.getElementById('menu-top3-badge');
+  const boardId = getLeaderboardStageKey(stageId, settings.singleDrumMode);
+  const modeLabel = settings.singleDrumMode ? '單鼓' : '雙鼓';
+
+  let entries = [];
+  let isLocalFallback = true;
+  try {
+    const board = await leaderboardClient.fetchTop10(boardId);
+    entries = Array.isArray(board.top10) ? board.top10 : [];
+    isLocalFallback = Boolean(board.isLocalFallback);
+  } catch {
+    entries = [];
+    isLocalFallback = true;
+  }
+
+  const hasDemoPad = isLocalFallback || entries.length < 3;
+  const merged = mergeWithDemoChallengers(entries, boardId, hasDemoPad);
+  const top3 = merged.slice(0, 3);
+
+  if (badgeEl) {
+    const realCount = entries.length;
+    badgeEl.textContent = !isLocalFallback
+      ? `${modeLabel}·全球榜`
+      : realCount > 0
+      ? `${modeLabel}·本機榜`
+      : `${modeLabel}·示範紀錄`;
+  }
+
+  listEl.innerHTML = '';
+  top3.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = `desktop-top3-row rank-${idx + 1}`;
+
+    const pos = document.createElement('span');
+    pos.className = `desktop-top3-rank medal-${idx + 1}`;
+    pos.textContent = String(idx + 1);
+
+    const name = document.createElement('span');
+    name.className = 'desktop-top3-name';
+    name.textContent = item.playerName || item.player_name || 'Anonymous';
+    if (item.isDemo) {
+      const demoTag = document.createElement('small');
+      demoTag.className = 'lb-demo-tag';
+      demoTag.textContent = ' 示範紀錄';
+      name.appendChild(demoTag);
+    }
+
+    const score = document.createElement('span');
+    score.className = 'desktop-top3-score';
+    score.textContent = (Number(item.score) || 0).toLocaleString();
+
+    const acc = document.createElement('span');
+    acc.className = 'desktop-top3-acc';
+    acc.textContent = `${item.accuracy || 0}%`;
+
+    const rnk = document.createElement('span');
+    const rankCode = item.rank || 'A';
+    rnk.className = `lb-rank-pill rank-${rankCode}`;
+    rnk.textContent = rankCode;
+
+    row.append(pos, name, score, acc, rnk);
+    listEl.appendChild(row);
+  });
 }
 
 function startStage(index) {
   activeStageIndex = index;
   const stage = STAGES[index];
   const [top, bottom] = stage.timeSignature;
+  const stageNumStr = String(stage.number).padStart(2, '0');
 
   const modeText = MODE_LABELS[settings.mode] || 'Normal';
   const drumText = settings.singleDrumMode ? '單鼓純節奏' : '雙鼓';
-  hudStageMeta.textContent = `${stage.title} · ${top}/${bottom} 拍 · ${drumText} · ${modeText} (BPM ${Math.round(stage.bpm * settings.speed)})`;
-  hudTheoryTip.textContent = `💡 本關重點：${stage.theoryTip}`;
+  if (hudStageMeta) {
+    hudStageMeta.textContent = `${stage.title} · ${top}/${bottom} 拍 · ${drumText} · ${modeText} (BPM ${Math.round(stage.bpm * settings.speed)})`;
+  }
+  if (hudTheoryTip) {
+    hudTheoryTip.textContent = `💡 本關重點：${stage.theoryTip}`;
+  }
+
+  const desktopStageNum = document.getElementById('desktop-stage-num');
+  const desktopStagePill = document.getElementById('desktop-stage-pill');
+  const shortStageTitle = stage.title.split('：')[0];
+  if (desktopStageNum) {
+    desktopStageNum.textContent = `STAGE ${stageNumStr}`;
+    if (desktopStagePill) {
+      desktopStagePill.textContent = shortStageTitle;
+    }
+  } else if (desktopStagePill) {
+    desktopStagePill.textContent = `STAGE ${stageNumStr} · ${shortStageTitle}`;
+  }
 
   if (padGrid) padGrid.classList.toggle('hidden', settings.singleDrumMode);
   if (padSingleWrap) padSingleWrap.classList.toggle('hidden', !settings.singleDrumMode);
@@ -429,6 +662,7 @@ function startStage(index) {
  * Safely render Top-10 leaderboard rows using textContent (XSS-safe).
  */
 function renderLeaderboardList(container, entries, highlightName = '', diffFilter = 'all') {
+  if (!container) return;
   container.innerHTML = '';
   const filtered = (entries || []).filter((item) => {
     const spd = Number(item.speed) || 1;
@@ -449,48 +683,82 @@ function renderLeaderboardList(container, entries, highlightName = '', diffFilte
   }
 
   const normHighlight = highlightName ? highlightName.trim().toLowerCase() : '';
+  const isDesktopResultTable = isDesktop && container === resultLbList;
 
   filtered.forEach((item, idx) => {
     const name = item.playerName || item.player_name || 'Anonymous';
     const score = Number(item.score) || 0;
+    const accuracy = Number(item.accuracy) || 0;
     const rank = item.rank || 'C';
     const isHard = Number(item.speed) >= 1.2;
 
     const row = document.createElement('div');
     row.className = 'lb-row';
-    if (normHighlight && name.toLowerCase() === normHighlight) {
+    if (!item.isDemo && normHighlight && name.toLowerCase() === normHighlight) {
       row.classList.add('is-me');
     }
 
     const posEl = document.createElement('span');
     posEl.className = 'lb-pos';
-    posEl.textContent = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+    posEl.textContent = isDesktopResultTable
+      ? `#${idx + 1}`
+      : idx === 0
+      ? '🥇'
+      : idx === 1
+      ? '🥈'
+      : idx === 2
+      ? '🥉'
+      : `#${idx + 1}`;
 
     const playerEl = document.createElement('div');
     playerEl.className = 'lb-player';
 
     const nameRow = document.createElement('span');
     nameRow.className = 'lb-name';
-    nameRow.textContent = name;
+
+    const nameTextWrap = document.createElement('span');
+    nameTextWrap.className = 'lb-name-text';
+    nameTextWrap.textContent = name;
+    if (item.isDemo) {
+      const demoTag = document.createElement('small');
+      demoTag.className = 'lb-demo-tag';
+      demoTag.textContent = ' (示範)';
+      nameTextWrap.appendChild(demoTag);
+    }
+    nameRow.appendChild(nameTextWrap);
 
     const diffBadge = document.createElement('span');
     diffBadge.className = `lb-diff-badge ${isHard ? 'hard' : 'normal'}`;
-    diffBadge.textContent = isHard ? 'HARD' : 'NORMAL';
-    nameRow.appendChild(diffBadge);
-    playerEl.appendChild(nameRow);
+    diffBadge.textContent = isDesktopResultTable
+      ? isHard
+        ? 'Hard'
+        : 'Normal'
+      : isHard
+      ? 'HARD'
+      : 'NORMAL';
 
     const scoreEl = document.createElement('span');
     scoreEl.className = 'lb-score';
     scoreEl.textContent = score.toLocaleString();
 
     const rankEl = document.createElement('span');
-    rankEl.className = 'lb-rank-pill';
+    rankEl.className = `lb-rank-pill rank-${rank}`;
     rankEl.textContent = rank;
 
-    row.appendChild(posEl);
-    row.appendChild(playerEl);
-    row.appendChild(scoreEl);
-    row.appendChild(rankEl);
+    if (isDesktopResultTable) {
+      playerEl.appendChild(nameRow);
+      const diffCell = document.createElement('span');
+      diffCell.className = 'lb-diff-cell';
+      diffCell.appendChild(diffBadge);
+      const accEl = document.createElement('span');
+      accEl.className = 'lb-acc';
+      accEl.textContent = `${accuracy}%`;
+      row.append(posEl, playerEl, diffCell, scoreEl, accEl, rankEl);
+    } else {
+      nameRow.appendChild(diffBadge);
+      playerEl.appendChild(nameRow);
+      row.append(posEl, playerEl, scoreEl, rankEl);
+    }
     container.appendChild(row);
   });
 }
@@ -499,27 +767,60 @@ async function showResultScreen(res, isNewBest = false) {
   lastResult = res;
 
   const rankEl = document.getElementById('result-rank');
-  rankEl.textContent = res.rank;
-  rankEl.className = `result-rank-mega rank-${res.rank}`;
-  document.getElementById('result-stage-title').textContent = res.stage.title;
-  document.getElementById('res-score').textContent = res.score.toLocaleString();
-  document.getElementById('res-accuracy').textContent = `${res.accuracy}%`;
-  document.getElementById('res-combo').textContent = String(res.maxCombo);
-  document.getElementById('res-judgements').textContent = `${res.perfectCount} / ${res.goodCount} / ${res.missCount}`;
+  if (rankEl) {
+    rankEl.textContent = res.rank;
+    rankEl.className = `result-rank-mega rank-${res.rank}`;
+  }
+
+  const stageTitleEl = document.getElementById('result-stage-title');
+  if (stageTitleEl) {
+    const stageNumStr = String(res.stage.number).padStart(2, '0');
+    stageTitleEl.textContent = isDesktop
+      ? `STAGE ${stageNumStr} • ${res.stage.title}`
+      : res.stage.title;
+  }
+
+  const resScoreEl = document.getElementById('res-score');
+  const resAccEl = document.getElementById('res-accuracy');
+  const resComboEl = document.getElementById('res-combo');
+  const resJudgementsEl = document.getElementById('res-judgements');
+  const resPerfectEl = document.getElementById('res-perfect');
+  const resGoodEl = document.getElementById('res-good');
+  const resMissEl = document.getElementById('res-miss');
+
+  if (resScoreEl) resScoreEl.textContent = res.score.toLocaleString();
+  if (resAccEl) resAccEl.textContent = `${res.accuracy}%`;
+  if (resComboEl) resComboEl.textContent = String(res.maxCombo);
+  if (resJudgementsEl) {
+    resJudgementsEl.textContent = `${res.perfectCount} / ${res.goodCount} / ${res.missCount}`;
+  }
+  if (resPerfectEl) resPerfectEl.textContent = String(res.perfectCount ?? 0);
+  if (resGoodEl) resGoodEl.textContent = String(res.goodCount ?? 0);
+  if (resMissEl) resMissEl.textContent = String(res.missCount ?? 0);
+
+  // Desktop Rainbow Timing Meter Dot
+  const timingDot = document.getElementById('desktop-timing-dot');
+  if (timingDot) {
+    const avgMs = Number(res.avgOffsetMs) || 0;
+    const pct = Math.max(8, Math.min(92, 50 + (avgMs / 80) * 42));
+    timingDot.style.left = `${pct.toFixed(1)}%`;
+  }
 
   // Badges: NEW BEST! & FULL COMBO!
-  resBadges.innerHTML = '';
-  if (isNewBest) {
-    const b = document.createElement('span');
-    b.className = 'res-badge new-best';
-    b.textContent = '★ NEW BEST!';
-    resBadges.appendChild(b);
-  }
-  if (res.isFullCombo) {
-    const b = document.createElement('span');
-    b.className = 'res-badge full-combo';
-    b.textContent = '⚡ FULL COMBO!';
-    resBadges.appendChild(b);
+  if (resBadges) {
+    resBadges.innerHTML = '';
+    if (isNewBest) {
+      const b = document.createElement('span');
+      b.className = 'res-badge new-best';
+      b.textContent = '★ NEW BEST!';
+      resBadges.appendChild(b);
+    }
+    if (res.isFullCombo) {
+      const b = document.createElement('span');
+      b.className = 'res-badge full-combo';
+      b.textContent = '⚡ FULL COMBO!';
+      resBadges.appendChild(b);
+    }
   }
 
   let timingAdvice = '節奏感超穩，已經有搖滾英雄的實力！';
@@ -529,14 +830,21 @@ async function showResultScreen(res, isNewBest = false) {
     timingAdvice = `平均偏慢 +${res.avgOffsetMs}ms（拖拍），可以提前一點預備下一個音符！`;
   }
 
-  document.getElementById('res-feedback-box').innerHTML = `
-    <strong>⚡ 搖滾節奏與樂理分析：</strong>${timingAdvice}<br/>
-    <span style="color:#35e8ff; font-weight:800;">⏱ 偏移分布：搶拍 ${res.earlyCount} 次 / 拖拍 ${res.lateCount} 次</span><br/>
-    <span style="color:#9eb3d0;">💡 重點複習：${res.stage.theoryTip}</span>
-  `;
+  const feedbackBox = document.getElementById('res-feedback-box');
+  if (feedbackBox) {
+    feedbackBox.innerHTML = isDesktop
+      ? `<strong>⚡ 節奏分析：</strong>${timingAdvice} <span style="color:#35e8ff; font-weight:800;">（搶拍 ${res.earlyCount} / 拖拍 ${res.lateCount}）</span>`
+      : `
+        <strong>⚡ 搖滾節奏與樂理分析：</strong>${timingAdvice}<br/>
+        <span style="color:#35e8ff; font-weight:800;">⏱ 偏移分布：搶拍 ${res.earlyCount} 次 / 拖拍 ${res.lateCount} 次</span><br/>
+        <span style="color:#9eb3d0;">💡 重點複習：${res.stage.theoryTip}</span>
+      `;
+  }
 
   const nextBtn = document.getElementById('btn-next-stage');
-  nextBtn.style.display = activeStageIndex < STAGES.length - 1 ? 'block' : 'none';
+  if (nextBtn) {
+    nextBtn.style.display = activeStageIndex < STAGES.length - 1 ? '' : 'none';
+  }
 
   // Reset inline leaderboard UI before fetching
   lbSpeedNotice.classList.add('hidden');
@@ -544,7 +852,7 @@ async function showResultScreen(res, isNewBest = false) {
   lbFormMsg.textContent = '';
   lbFormMsg.classList.remove('err');
   btnLbSubmit.disabled = false;
-  btnLbSubmit.textContent = '🏆 登錄英雄榜 SUBMIT';
+  btnLbSubmit.textContent = isDesktop ? '登錄成績' : '🏆 登錄英雄榜 SUBMIT';
   resultLbList.innerHTML = '<div class="lb-empty">載入英雄榜中...</div>';
   resultLbBadge.textContent = '';
 
@@ -554,14 +862,22 @@ async function showResultScreen(res, isNewBest = false) {
   const lbStageKey = getLeaderboardStageKey(res.stage.id, res.singleDrumMode);
   const board = await leaderboardClient.fetchTop10(lbStageKey);
   const modeTag = res.singleDrumMode ? '單鼓' : '雙鼓';
-  resultLbBadge.textContent = board.isLocalFallback ? `${modeTag}·本機模擬榜` : `${modeTag}·全球英雄榜`;
-  renderLeaderboardList(resultLbList, board.top10);
+  const displayEntries = board.isLocalFallback
+    ? mergeWithDemoChallengers(board.top10, lbStageKey, true)
+    : board.top10;
+  resultLbBadge.textContent = !board.isLocalFallback
+    ? `${modeTag}·全球英雄榜`
+    : board.top10.length > 0
+    ? `${modeTag}·本機榜`
+    : `${modeTag}·示範英雄榜`;
+  renderLeaderboardList(resultLbList, displayEntries);
 
   if (res.speed < 1) {
     lbSpeedNotice.classList.remove('hidden');
   } else {
+    const scoreEligible = isDesktop ? res.score >= 0 : res.score > 0;
     const qualifies =
-      res.score > 0 && (board.top10.length < 10 || res.score > (board.cutoffScore || 0));
+      scoreEligible && (board.top10.length < 10 || res.score > (board.cutoffScore || 0));
     if (qualifies) {
       const saved = leaderboardClient.getSavedPlayerProfile();
       lbInputName.value = saved.playerName || '';
@@ -617,8 +933,13 @@ lbEntryForm.addEventListener('submit', async (e) => {
   btnLbSubmit.textContent = '✓ 已登錄英雄榜';
 
   if (Array.isArray(resp.top10)) {
-    resultLbBadge.textContent = resp.isLocalFallback ? '本機模擬榜' : '全球英雄榜';
-    renderLeaderboardList(resultLbList, resp.top10, playerName);
+    const lbStageKey = getLeaderboardStageKey(lastResult.stage.id, lastResult.singleDrumMode);
+    const displayEntries = resp.isLocalFallback
+      ? mergeWithDemoChallengers(resp.top10, lbStageKey, true)
+      : resp.top10;
+    resultLbBadge.textContent = resp.isLocalFallback ? '本機榜' : '全球英雄榜';
+    renderLeaderboardList(resultLbList, displayEntries, playerName);
+    refreshDesktopMenuTop3(lastResult.stage.id);
   }
 });
 
@@ -660,9 +981,16 @@ async function loadModalLeaderboard(stageId) {
   modalLbList.innerHTML = '<div class="lb-empty">載入英雄榜中...</div>';
   const lbKey = getLeaderboardStageKey(stageId, modalLbMode === 'single');
   const board = await leaderboardClient.fetchTop10(lbKey);
-  modalLbCache = board.top10 || [];
+  const rawEntries = board.top10 || [];
+  modalLbCache = board.isLocalFallback
+    ? mergeWithDemoChallengers(rawEntries, lbKey, true)
+    : rawEntries;
   const modeTag = modalLbMode === 'single' ? '單鼓' : '雙鼓';
-  modalLbBadge.textContent = board.isLocalFallback ? `${modeTag}·本機模擬榜` : `${modeTag}·全球英雄榜`;
+  modalLbBadge.textContent = !board.isLocalFallback
+    ? `${modeTag}·全球英雄榜`
+    : rawEntries.length > 0
+    ? `${modeTag}·本機榜`
+    : `${modeTag}·示範英雄榜`;
   const saved = leaderboardClient.getSavedPlayerProfile();
   renderLeaderboardList(modalLbList, modalLbCache, saved.playerName, modalLbDiff);
 }
@@ -714,7 +1042,10 @@ document.getElementById('btn-play-now').addEventListener('click', (e) => {
   e.stopPropagation();
   enterMenuFromSplash();
 });
-document.querySelector('.splash-stage').addEventListener('click', enterMenuFromSplash);
+document.querySelector('.splash-stage')?.addEventListener('click', (e) => {
+  if (e.target.closest('a')) return;
+  enterMenuFromSplash();
+});
 document.getElementById('btn-back-splash').addEventListener('click', () => showScreen(splashScreen));
 
 // Carousel Navigation (Buttons + Touch Swipe + Slide Animation)
@@ -764,6 +1095,8 @@ document.querySelectorAll('.drum-mode-pill').forEach((btn) => {
     document.querySelectorAll('.drum-mode-pill').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     settings.singleDrumMode = btn.dataset.drumMode === 'single';
+    const curStage = STAGES[activeStageIndex];
+    if (curStage) refreshDesktopMenuTop3(curStage.id);
   });
 });
 
@@ -777,26 +1110,33 @@ document.querySelectorAll('.speed-pill').forEach((btn) => {
   });
 });
 
-document.getElementById('toggle-metronome').addEventListener('change', (e) => {
+document.getElementById('toggle-metronome')?.addEventListener('change', (e) => {
   settings.metronomeEnabled = e.target.checked;
 });
 
-document.getElementById('toggle-counting').addEventListener('change', (e) => {
+document.getElementById('toggle-counting')?.addEventListener('change', (e) => {
   settings.showCounting = e.target.checked;
 });
 
 // Settings, Guide & Pause Modals
 const openSettings = () => settingsModal.classList.remove('hidden');
-document.getElementById('btn-settings-top').addEventListener('click', openSettings);
-document.getElementById('btn-open-settings').addEventListener('click', openSettings);
-document.getElementById('btn-settings-pause').addEventListener('click', openSettings);
-document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+document.getElementById('btn-settings-top')?.addEventListener('click', openSettings);
+document.getElementById('btn-open-settings')?.addEventListener('click', openSettings);
+document.getElementById('btn-settings-pause')?.addEventListener('click', openSettings);
+document.getElementById('btn-settings-game')?.addEventListener('click', () => {
+  if (engine.state === 'playing') {
+    engine.pause();
+    pauseModal.classList.remove('hidden');
+  }
+  settingsModal.classList.remove('hidden');
+});
+document.getElementById('btn-close-settings')?.addEventListener('click', () => settingsModal.classList.add('hidden'));
 
 const openGuide = () => guideModal.classList.remove('hidden');
-document.getElementById('btn-guide').addEventListener('click', openGuide);
-document.getElementById('btn-close-guide').addEventListener('click', () => guideModal.classList.add('hidden'));
+document.getElementById('btn-guide')?.addEventListener('click', openGuide);
+document.getElementById('btn-close-guide')?.addEventListener('click', () => guideModal.classList.add('hidden'));
 
-document.getElementById('btn-pause').addEventListener('click', () => {
+document.getElementById('btn-pause')?.addEventListener('click', () => {
   engine.pause();
   pauseModal.classList.remove('hidden');
 });
@@ -839,9 +1179,14 @@ function getKeyMapping(code) {
   return null;
 }
 
-function triggerPadVisual(padId, active) {
+function triggerPadVisual(padId, active, keyCode = null) {
   const el = document.getElementById(padId);
-  if (el) el.classList.toggle('pressed', active);
+  if (!el) return;
+  el.classList.toggle('pressed', active);
+  if (keyCode) {
+    const keycap = el.querySelector(`[data-key="${keyCode}"]`);
+    if (keycap) keycap.classList.toggle('pressed', active);
+  }
 }
 
 window.addEventListener('keydown', (e) => {
@@ -889,6 +1234,10 @@ window.addEventListener('keydown', (e) => {
   ) {
     if (e.code === 'ArrowLeft') goPrevStage();
     else if (e.code === 'ArrowRight') goNextStage();
+    else if (e.code === 'Enter') {
+      e.preventDefault();
+      startStage(activeStageIndex);
+    }
     return;
   }
 
@@ -899,14 +1248,14 @@ window.addEventListener('keydown', (e) => {
     pauseModal.classList.contains('hidden') &&
     settingsModal.classList.contains('hidden')
   ) {
-    triggerPadVisual(mapping.padId, true);
+    triggerPadVisual(mapping.padId, true, e.code);
     engine.handleHit(mapping.voice);
   }
 });
 
 window.addEventListener('keyup', (e) => {
   const mapping = getKeyMapping(e.code);
-  if (mapping) triggerPadVisual(mapping.padId, false);
+  if (mapping) triggerPadVisual(mapping.padId, false, e.code);
 });
 
 document.querySelectorAll('.taiko-zone').forEach((pad) => {
