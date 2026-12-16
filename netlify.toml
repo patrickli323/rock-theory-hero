@@ -1,5 +1,5 @@
 [build]
-  command = "mkdir -p dist && cp index.html styles.css admin.html dist/ && cp -R src assets dist/"
+  command = "rm -rf dist && mkdir -p dist && cp index.html styles.css desktop.html desktop.css admin.html dist/ && cp -R src assets dist/"
   publish = "dist"
 
 [functions]
